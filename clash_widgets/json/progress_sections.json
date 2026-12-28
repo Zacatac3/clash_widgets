@@ -1,6 +1,5 @@
 {
-  "schemaVersion": 3,
-  "catalogSource": "master_lists/home_village_master_upgrades.json",
+  "schemaVersion": 4,
   "sections": [
     {
       "id": "troops",
@@ -108,9 +107,11 @@
               "image": "meteor_golem"
             }
           ],
-          "assetFolder": "lab"
+          "assetFolder": "lab",
+          "category": "elixir_troops"
         }
-      ]
+      ],
+      "domain": "lab"
     },
     {
       "id": "dark_troops",
@@ -190,7 +191,8 @@
           ],
           "assetFolder": "lab"
         }
-      ]
+      ],
+      "domain": "lab"
     },
     {
       "id": "squads",
@@ -265,7 +267,8 @@
             }
           ]
         }
-      ]
+      ],
+      "domain": "lab"
     },
     {
       "id": "siege_machines",
@@ -325,7 +328,8 @@
           ],
           "assetFolder": "lab"
         }
-      ]
+      ],
+      "domain": "lab"
     },
     {
       "id": "spells",
@@ -435,7 +439,8 @@
           ],
           "assetFolder": "lab"
         }
-      ]
+      ],
+      "domain": "lab"
     },
     {
       "id": "heroes",
@@ -480,7 +485,8 @@
           ],
           "assetFolder": "heroes"
         }
-      ]
+      ],
+      "domain": "buildings"
     },
     {
       "id": "pets",
@@ -553,9 +559,11 @@
               "image": "greedy_raven"
             }
           ],
-          "assetFolder": "pets"
+          "assetFolder": "pets",
+          "category": "pet"
         }
-      ]
+      ],
+      "domain": "pets"
     },
     {
       "id": "guardians",
@@ -585,7 +593,8 @@
           ],
           "assetFolder": "buildings_home"
         }
-      ]
+      ],
+      "domain": "buildings"
     },
     {
       "id": "buildings",
@@ -722,7 +731,8 @@
             {
               "id": 1000001,
               "name": "Town Hall",
-              "image": "town_hall"
+              "image": "town_hall",
+              "category": "core"
             },
             {
               "id": 1000002,
@@ -757,12 +767,14 @@
             {
               "id": 1000093,
               "name": "Helper Hut",
-              "image": "helper_hut"
+              "image": "helper_hut",
+              "category": "utility"
             },
             {
               "id": 1000064,
               "name": "B.O.B's Hut",
-              "image": "b_o_b_s_hut"
+              "image": "b_o_b_s_hut",
+              "category": "utility"
             }
           ],
           "assetFolder": "buildings_home"
@@ -791,7 +803,7 @@
               "name": "Laboratory",
               "image": "laboratory"
             },
-			{
+            {
               "id": 1000014,
               "name": "Clan Castle",
               "image": "clan_castle"
@@ -804,7 +816,8 @@
             {
               "id": 1000071,
               "name": "Hero Hall",
-              "image": "hero_hall"
+              "image": "hero_hall",
+              "category": "hero"
             },
             {
               "id": 1000105,
@@ -819,7 +832,8 @@
             {
               "id": 1000070,
               "name": "Blacksmith",
-              "image": "blacksmith"
+              "image": "blacksmith",
+              "category": "utility"
             },
             {
               "id": 1000029,
@@ -839,7 +853,8 @@
           ],
           "assetFolder": "buildings_home"
         }
-      ]
+      ],
+      "domain": "buildings"
     },
     {
       "id": "traps",
@@ -894,7 +909,8 @@
           ],
           "assetFolder": "buildings_home"
         }
-      ]
+      ],
+      "domain": "buildings"
     },
     {
       "id": "walls",
@@ -912,9 +928,11 @@
               "imagePattern": "wall_{level}"
             }
           ],
-          "assetFolder": "resources"
+          "assetFolder": "resources",
+          "category": "home"
         }
-      ]
+      ],
+      "domain": "walls"
     },
     {
       "id": "crafted_defenses",
@@ -957,9 +975,586 @@
                 102000041
               ]
             }
+          ],
+          "category": "seasonal_defense"
+        }
+      ],
+      "domain": "buildings"
+    }
+  ],
+  "builderBase": [
+    {
+      "id": "buildings_buildings",
+      "title": "Buildings",
+      "export": "buildings",
+      "levels": "buildings",
+      "domain": "buildings",
+      "groups": [
+        {
+          "id": "defensive",
+          "title": "Defensive",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 1000044,
+              "name": "Cannon",
+              "image": "cannon"
+            },
+            {
+              "id": 1000041,
+              "name": "Double Cannon",
+              "image": "double_cannon"
+            },
+            {
+              "id": 1000048,
+              "name": "Archer Tower",
+              "image": "archer_tower"
+            },
+            {
+              "id": 1000043,
+              "name": "Hidden Tesla",
+              "image": "hidden_tesla"
+            },
+            {
+              "id": 1000050,
+              "name": "Firecrackers",
+              "image": "firecrackers"
+            },
+            {
+              "id": 1000055,
+              "name": "Crusher",
+              "image": "crusher"
+            },
+            {
+              "id": 1000051,
+              "name": "Guard Post",
+              "image": "guard_post"
+            },
+            {
+              "id": 1000054,
+              "name": "Air Bombs",
+              "image": "air_bombs"
+            },
+            {
+              "id": 1000045,
+              "name": "Multi Mortar",
+              "image": "multi_mortar"
+            },
+            {
+              "id": 1000078,
+              "name": "O.T.T.O's Outpost",
+              "image": "o_t_t_o_s_outpost"
+            },
+            {
+              "id": 1000056,
+              "name": "Roaster",
+              "image": "roaster"
+            },
+            {
+              "id": 1000057,
+              "name": "Giant Cannon",
+              "image": "giant_cannon"
+            },
+            {
+              "id": 1000052,
+              "name": "Mega Tesla",
+              "image": "mega_tesla"
+            },
+            {
+              "id": 1000063,
+              "name": "Lava Launcher",
+              "image": "lava_launcher"
+            },
+            {
+              "id": 1000081,
+              "name": "X-Bow",
+              "image": "x_bow"
+            }
+          ]
+        },
+        {
+          "id": "resource",
+          "title": "Resource",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 1000034,
+              "name": "Builder Hall",
+              "image": "builder_hall"
+            },
+            {
+              "id": 1000037,
+              "name": "Gold Mine",
+              "image": "gold_mine"
+            },
+            {
+              "id": 1000035,
+              "name": "Elixir Collector",
+              "image": "elixir_collector"
+            },
+            {
+              "id": 1000038,
+              "name": "Gold Storage",
+              "image": "gold_storage"
+            },
+            {
+              "id": 1000036,
+              "name": "Elixir Storage",
+              "image": "elixir_storage"
+            },
+            {
+              "id": 1000058,
+              "name": "Gem Mine",
+              "image": "gem_mine"
+            },
+            {
+              "id": 1000065,
+              "name": "B.O.B Control",
+              "image": "b_o_b_control"
+            }
+          ]
+        },
+        {
+          "id": "army",
+          "title": "Army",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 1000040,
+              "name": "Builder Barracks",
+              "image": "builder_barracks"
+            },
+            {
+              "id": 1000042,
+              "name": "Army Camp",
+              "image": "army_camp"
+            },
+            {
+              "id": 1000046,
+              "name": "Star Laboratory",
+              "image": "star_laboratory"
+            },
+            {
+              "id": 1000053,
+              "name": "Battle Machine Altar",
+              "image": "battle_machine"
+            },
+            {
+              "id": 1000049,
+              "name": "Reinforcement Camp",
+              "image": "reinforcement_camp"
+            },
+            {
+              "id": 1000082,
+              "name": "Healing Hut",
+              "image": "healing_hut"
+            },
+            {
+              "id": 1000080,
+              "name": "Battle Copter Altar",
+              "image": "battle_copter"
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "title": "Other",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 1000039,
+              "name": "Clock Tower",
+              "image": "clock_tower"
+            }
           ]
         }
       ]
+    },
+    {
+      "id": "buildings_traps",
+      "title": "Buildings",
+      "export": "traps",
+      "levels": "traps",
+      "domain": "buildings",
+      "groups": [
+        {
+          "id": "traps",
+          "title": "Traps",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 12000011,
+              "name": "Push Trap",
+              "image": "push_trap"
+            },
+            {
+              "id": 12000010,
+              "name": "Spring Trap",
+              "image": "spring_trap"
+            },
+            {
+              "id": 12000013,
+              "name": "Mine",
+              "image": "mine"
+            },
+            {
+              "id": 12000014,
+              "name": "Mega Mine",
+              "image": "mega_mine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buildings_heroes",
+      "title": "Buildings",
+      "export": "heroes",
+      "levels": "heroes",
+      "domain": "buildings",
+      "groups": [
+        {
+          "id": "heroes",
+          "title": "Heroes",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 28000003,
+              "name": "Battle Machine",
+              "image": "battle_machine"
+            },
+            {
+              "id": 28000005,
+              "name": "Battle Copter",
+              "image": "battle_copter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "star_lab",
+      "title": "Star Lab",
+      "export": "units",
+      "levels": "characters",
+      "domain": "star_lab",
+      "groups": [
+        {
+          "id": "troops",
+          "title": "Troops",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 4000031,
+              "name": "Raged Barbarian",
+              "image": "raged_barbarian"
+            },
+            {
+              "id": 4000032,
+              "name": "Sneaky Archer",
+              "image": "sneaky_archer"
+            },
+            {
+              "id": 4000033,
+              "name": "Beta Minion",
+              "image": "beta_minion"
+            },
+            {
+              "id": 4000034,
+              "name": "Boxer Giant",
+              "image": "boxer_giant"
+            },
+            {
+              "id": 4000035,
+              "name": "Bomber",
+              "image": "bomber"
+            },
+            {
+              "id": 4000036,
+              "name": "Power P.E.K.K.A",
+              "image": "power_p_e_k_k_a"
+            },
+            {
+              "id": 4000037,
+              "name": "Cannon Cart",
+              "image": "cannon_cart"
+            },
+            {
+              "id": 4000038,
+              "name": "Drop Ship",
+              "image": "drop_ship"
+            },
+            {
+              "id": 4000041,
+              "name": "Baby Dragon",
+              "image": "baby_dragon"
+            },
+            {
+              "id": 4000042,
+              "name": "Night Witch",
+              "image": "night_witch"
+            },
+            {
+              "id": 4000070,
+              "name": "Hog Glider",
+              "image": "hog_glider"
+            },
+            {
+              "id": 4000106,
+              "name": "Electrofire Wizard",
+              "image": "electrofire_wizard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walls",
+      "title": "Walls",
+      "export": "buildings",
+      "levels": "buildings",
+      "domain": "walls",
+      "groups": [
+        {
+          "id": "builder",
+          "title": "Builder",
+          "assetFolder": "builder_base",
+          "items": [
+            {
+              "id": 1000033,
+              "name": "Wall"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "builderBaseExtras": {
+    "Boat": "Boat",
+    "Decorations": "Decorations",
+    "Obstacles": "Obstacles",
+    "Elixir Cart": "Elixir Cart"
+  },
+  "equipment": [
+    {
+      "name": "Barbarian Puppet",
+      "hero": "Barbarian King",
+      "rarity": "common"
+    },
+    {
+      "name": "Earthquake Boots",
+      "hero": "Barbarian King",
+      "rarity": "common"
+    },
+    {
+      "name": "Rage Vial",
+      "hero": "Barbarian King",
+      "rarity": "common"
+    },
+    {
+      "name": "Vampstache",
+      "hero": "Barbarian King",
+      "rarity": "common"
+    },
+    {
+      "name": "Giant Gauntlet",
+      "hero": "Barbarian King",
+      "rarity": "epic"
+    },
+    {
+      "name": "Snake Bracelet",
+      "hero": "Barbarian King",
+      "rarity": "epic"
+    },
+    {
+      "name": "Spiky Ball",
+      "hero": "Barbarian King",
+      "rarity": "epic"
+    },
+    {
+      "name": "Stick Horse",
+      "hero": "Barbarian King",
+      "rarity": "epic"
+    },
+    {
+      "name": "Blizzard Axe",
+      "hero": "Barbarian King",
+      "rarity": "legendary"
+    },
+    {
+      "name": "Archer Puppet",
+      "hero": "Archer Queen",
+      "rarity": "common"
+    },
+    {
+      "name": "Giant Arrow",
+      "hero": "Archer Queen",
+      "rarity": "common"
+    },
+    {
+      "name": "Healer Puppet",
+      "hero": "Archer Queen",
+      "rarity": "common"
+    },
+    {
+      "name": "Invisibility Vial",
+      "hero": "Archer Queen",
+      "rarity": "common"
+    },
+    {
+      "name": "Action Figure",
+      "hero": "Archer Queen",
+      "rarity": "epic"
+    },
+    {
+      "name": "Frozen Arrow",
+      "hero": "Archer Queen",
+      "rarity": "epic"
+    },
+    {
+      "name": "Magic Mirror",
+      "hero": "Archer Queen",
+      "rarity": "epic"
+    },
+    {
+      "name": "Monolith Arrow",
+      "hero": "Archer Queen",
+      "rarity": "epic"
+    },
+    {
+      "name": "Dark Orb",
+      "hero": "Minion Prince",
+      "rarity": "common"
+    },
+    {
+      "name": "Henchmen Puppet",
+      "hero": "Minion Prince",
+      "rarity": "common"
+    },
+    {
+      "name": "Metal Pants",
+      "hero": "Minion Prince",
+      "rarity": "common"
+    },
+    {
+      "name": "Noble Iron",
+      "hero": "Minion Prince",
+      "rarity": "common"
+    },
+    {
+      "name": "Dark Crown",
+      "hero": "Minion Prince",
+      "rarity": "epic"
+    },
+    {
+      "name": "Meteor Staff",
+      "hero": "Minion Prince",
+      "rarity": "epic"
+    },
+    {
+      "name": "Portal Pendant",
+      "hero": "Minion Prince",
+      "rarity": "epic"
+    },
+    {
+      "name": "Eternal Tome",
+      "hero": "Grand Warden",
+      "rarity": "common"
+    },
+    {
+      "name": "Healing Tome",
+      "hero": "Grand Warden",
+      "rarity": "common"
+    },
+    {
+      "name": "Life Gem",
+      "hero": "Grand Warden",
+      "rarity": "common"
+    },
+    {
+      "name": "Rage Gem",
+      "hero": "Grand Warden",
+      "rarity": "common"
+    },
+    {
+      "name": "Fireball",
+      "hero": "Grand Warden",
+      "rarity": "epic"
+    },
+    {
+      "name": "Heroic Torch",
+      "hero": "Grand Warden",
+      "rarity": "epic"
+    },
+    {
+      "name": "Lavaloon Puppet",
+      "hero": "Grand Warden",
+      "rarity": "epic"
+    },
+    {
+      "name": "Haste Vial",
+      "hero": "Royal Champion",
+      "rarity": "common"
+    },
+    {
+      "name": "Hog Rider Puppet",
+      "hero": "Royal Champion",
+      "rarity": "common"
+    },
+    {
+      "name": "Royal Gem",
+      "hero": "Royal Champion",
+      "rarity": "common"
+    },
+    {
+      "name": "Seeking Shield",
+      "hero": "Royal Champion",
+      "rarity": "common"
+    },
+    {
+      "name": "Electro Boots",
+      "hero": "Royal Champion",
+      "rarity": "epic"
+    },
+    {
+      "name": "Frost Flake",
+      "hero": "Royal Champion",
+      "rarity": "epic"
+    },
+    {
+      "name": "Rocket Spear",
+      "hero": "Royal Champion",
+      "rarity": "epic"
+    },
+    {
+      "name": "Electro Fangs",
+      "hero": "Dragon Duke",
+      "rarity": "common"
+    },
+    {
+      "name": "Fire Heart",
+      "hero": "Dragon Duke",
+      "rarity": "common"
+    },
+    {
+      "name": "Flame Blower",
+      "hero": "Dragon Duke",
+      "rarity": "common"
+    },
+    {
+      "name": "Stun Blaster",
+      "hero": "Dragon Duke",
+      "rarity": "common"
+    },
+    {
+      "name": "Revenge Deck",
+      "hero": "Dragon Duke",
+      "rarity": "epic"
+    },
+    {
+      "name": "Rocket Backpack",
+      "hero": "Dragon Duke",
+      "rarity": "epic"
     }
   ]
 }

@@ -36,7 +36,7 @@ class GameUpdateTests(unittest.TestCase):
         shutil.copytree(ROOT / "data_extraction/extraxted_data", extraction / "extraxted_data",
                         ignore=shutil.ignore_patterns("previous version"))
         self.data = self.root / "clash_widgets/json"
-        for folder in ["parsed_json_files", "json_maps", "master_lists"]:
+        for folder in ["parsed_json_files", "json_maps"]:
             shutil.copytree(ROOT / "clash_widgets/json" / folder, self.data / folder)
         for filename in ["asset_map.json", "mapping.json", "progress_sections.json", "game_constants.json"]:
             shutil.copy2(ROOT / "clash_widgets/json" / filename, self.data / filename)
@@ -138,7 +138,7 @@ class GameUpdateTests(unittest.TestCase):
         source = (ROOT / "clash_widgets/ContentView/ProgressView.swift").read_text()
         catalog = source[source.index("enum ProgressCatalog {"):source.index("enum ProgressDisplaySettings {")]
         source = (ROOT / "clash_widgets/DataService.swift").read_text()
-        caps = source[source.index("    private static let highestWallLevelUnlockedCountsByWallLevel:"):
+        caps = source[source.index("    private static let highestWallLevelUnlockedCountsByWallLevelCache"):
                       source.index("\n    var currentProfile:")]
         resolver = source[source.index("    func highestWallLevelUnlockedCount("):
                           source.index("    private func nextTownHallWeaponUpgrade(")]
@@ -170,6 +170,7 @@ precondition(wall.assetName(for: 0) == "resources/wall_1")
         executable = self.root / "checks"
         subprocess.run(["xcrun", "swiftc", "-module-cache-path", "/tmp/clashboard-swift-module-cache",
                         str(ROOT / "clash_widgets/Models.swift"),
+                    str(ROOT / "clash_widgets/GameFiles.swift"), str(ROOT / "clash_widgets/GameCatalog.swift"),
                         str(ROOT / "clash_widgets/RemoteContentModels.swift"),
                         str(main), "-o", str(executable)], check=True)
         subprocess.run([str(executable), str(self.data)], check=True)

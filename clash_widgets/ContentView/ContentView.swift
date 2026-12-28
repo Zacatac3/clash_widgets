@@ -505,7 +505,7 @@ struct TownHallBadgeView: View {
     @State private var loadedImage: UIImage?
     @State private var loadedRequest = ""
 
-    private var request: String { "\(level)-\(displayScale)" }
+    private var request: String { GameFiles.key("\(level)-\(displayScale)") }
 
     var body: some View {
         Group {
@@ -548,13 +548,13 @@ nonisolated private final class TownHallBadgeCache: @unchecked Sendable {
 
     private func thumbnail(level: Int, scale: CGFloat) -> UIImage? {
         guard level > 0 else { return nil }
-        let key = "\(level)-\(scale)" as NSString
+        let key = GameFiles.key("\(level)-\(scale)") as NSString
         if let cached = images.object(forKey: key) { return cached }
         let padded = String(format: "%02d", level)
         let candidates = ["town_hall/th\(level)", "town_hall/\(level)",
                           "town_hall/th_\(padded)", "town_hall/\(padded)"]
         for name in candidates {
-            guard let source = UIImage(named: name) else { continue }
+            guard let source = GameFiles.uiImage(named: name) else { continue }
             let pixels = max(1, 48 * scale)
             let result = source.preparingThumbnail(of: CGSize(width: pixels, height: pixels)) ?? source
             let cost = result.cgImage.map { $0.bytesPerRow * $0.height } ?? 0

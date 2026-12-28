@@ -41,6 +41,11 @@ struct DebugSettingsPage: View {
                         .font(.caption)
                         .foregroundStyle(remoteRefreshFailed ? Color.red : Color.secondary)
                 }
+                Text("Game catalog version \(remoteContent.catalogVersion)")
+                    .font(.caption)
+                if let error = remoteContent.catalogError, error != remoteRefreshStatus {
+                    Text(error).font(.caption).foregroundStyle(.red)
+                }
                 Text("Downloaded feed: \(remoteContent.remoteEvents.count) events · \(remoteContent.news.count) news articles")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -51,7 +56,7 @@ struct DebugSettingsPage: View {
             } header: {
                 Text("Remote Content")
             } footer: {
-                Text("Each button switches this installation to that feed and downloads all three files. Development uses /remote_dev with separate caches. Grab Remote Files Now returns to Live. The selected feed survives restarts. Event timer reductions already applied locally are retained when switching; use a disposable test profile.")
+                Text("Each button switches this installation to that feed and checks news, events, and game data. Only changed game files are downloaded. Development uses /remote_dev with separate caches. Grab Remote Files Now returns to Live. The selected feed survives restarts. Event timer reductions already applied locally are retained when switching; use a disposable test profile.")
             }
 
             Section("Event Testing") {
@@ -100,9 +105,11 @@ struct DebugSettingsPage: View {
                 }
                 NavigationLink("Assets Catalog") {
                     AssetsCatalogView()
+                        .id(dataService.catalogRevision)
                 }
                 NavigationLink("Master List") {
                     MasterListDebugView()
+                        .id(dataService.catalogRevision)
                 }
             }
         }
@@ -127,7 +134,7 @@ struct DebugSettingsPage: View {
         if remoteContent.eventsUpdatedInLastRefresh {
             dataService.reconcileRemoteEvents(remoteContent.events, at: Date())
         }
-        if let error = remoteContent.lastError {
+        if let error = remoteContent.lastError ?? remoteContent.catalogError {
             remoteRefreshFailed = true
             remoteRefreshStatus = error
         } else {

@@ -1,4 +1,6 @@
-# Remote news and events
+# Remote news, events and game data
+
+See [Publish game data](GAME_CATALOG.md) for the daily version check, equipment, ore, extracted game files, images and scheduled crafted defenses.
 
 For a short schema and publishing reference, see [REMOTE_CONTENT_QUICK_GUIDE.md](REMOTE_CONTENT_QUICK_GUIDE.md).
 
@@ -8,9 +10,9 @@ The app can now read native news articles and event configuration from a public 
 
 ## Your initial setup
 
-1. Decide where to host the three feed files. The default uses this repository's `main` branch. **The repository and branch must be publicly readable without signing in.** If this repository is private, create a separate public content repository, copy `remote/` there, and change `RemoteContentBaseURL` in `clash-widgets-Info.plist` before building. No GitHub token is needed or should be put in the app.
-2. Commit and push the implementation and the live files in `remote/` (including the live event definitions). If using another host, publish the three files there. `remote/examples/` is documentation only; the app never reads it.
-3. Confirm the base URL plus `/latest_event.json`, `/latest_news.json`, and `/news_feed.json` returns raw JSON without authentication. `main` is the configured branch; change the URL if you use a different branch.
+1. Decide where to host the feeds and game catalog. The default uses this repository's `main` branch. **The repository and branch must be publicly readable without signing in.** If this repository is private, create a separate public content repository, copy `remote/` there, and change `RemoteContentBaseURL` in `clash-widgets-Info.plist` before building. No GitHub token is needed or should be put in the app.
+2. Commit and push the implementation and the live files in `remote/` (including the live event definitions). If using another host, publish the three news/event files, `game_manifest.json` and the `game/` folder there. `remote/examples/` is documentation only; the app never reads it.
+3. Confirm the base URL plus `/game_manifest.json`, `/latest_event.json`, `/latest_news.json`, and `/news_feed.json` returns raw JSON without authentication. `main` is the configured branch; change the URL if you use a different branch.
 4. Run the app on a device or simulator, complete setup, then open **Home → Help (?) → News**. Pull to refresh forces a check, which is useful while testing.
 5. Publish a temporary news article with a unique ID, a past UTC `published` date, and `showAsPopup: true`. Restart the app on an already seen version to test the popup. Displaying it marks it seen. With a new app version, What’s New takes priority and news stays unread until the next launch. Verify the image, article, and countdowns on iPhone and iPad.
 6. Test a short event against a test village/export before publishing real rules. Check timers, wall costs, widgets after opening the app, and notifications.
@@ -173,7 +175,7 @@ GitHub Actions validates both folders independently. No new app build is needed 
 Run the service integration check with mocked HTTP responses:
 
 ```sh
-xcrun swiftc -parse-as-library -module-cache-path /tmp/clashboard-swift-module-cache clash_widgets/Models.swift clash_widgets/RemoteContentModels.swift clash_widgets/RemoteContentService.swift tools/remote_refresh_tests/main.swift -o /tmp/clashboard-refresh-tests
+xcrun swiftc -parse-as-library -module-cache-path /tmp/clashboard-swift-module-cache clash_widgets/Models.swift clash_widgets/RemoteContentModels.swift clash_widgets/RemoteContentService.swift clash_widgets/GameFiles.swift clash_widgets/GameCatalog.swift clash_widgets/GameCatalogSync.swift tools/remote_refresh_tests/main.swift -o /tmp/clashboard-refresh-tests
 /tmp/clashboard-refresh-tests
 ```
 

@@ -17,6 +17,7 @@ with tempfile.TemporaryDirectory(prefix="clashboard-performance-") as directory:
     subprocess.run([
         "xcrun", "swiftc", "-parse-as-library", "-module-cache-path", "/tmp/clashboard-swift-module-cache",
         "clash_widgets/Models.swift", "clash_widgets/RemoteContentModels.swift", args.service_source,
+        "clash_widgets/GameFiles.swift", "clash_widgets/GameCatalog.swift", "clash_widgets/GameCatalogSync.swift",
         "tools/performance_tests/main.swift", "-o", str(executable),
     ], check=True)
     subprocess.run([str(executable)] + (["--baseline"] if args.baseline else []), check=True)

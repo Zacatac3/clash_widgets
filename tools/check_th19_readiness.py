@@ -15,12 +15,6 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def contains_id(value, game_id):
-    if not isinstance(value, dict):
-        return False
-    return str(game_id) in value or any(contains_id(child, game_id) for child in value.values())
-
-
 def asset_errors(catalog, name):
     """Validate the actual namespaced name and every referenced image file."""
     image_set = catalog / (name + ".imageset")
@@ -54,7 +48,6 @@ def audit(root=ROOT):
     catalog = root / "clash_widgets/Assets.xcassets"
     asset_map = read_json(data / "asset_map.json")
     mapping = read_json(data / "mapping.json")
-    master = read_json(data / "master_lists/home_village_master_upgrades.json")
     progress = read_json(data / "progress_sections.json")
     progress_items = [(item, group) for section in progress["sections"]
                       for group in section["groups"] for item in group["items"]]
@@ -83,8 +76,6 @@ def audit(root=ROOT):
         if not any(entry.get("id") == game_id and entry.get("displayName") == name
                    for entry in json_map.values()):
             pending.append(f"{name}: confirm JSON-map displayName for ID {game_id}")
-        if not contains_id(master, game_id):
-            pending.append(f"{name}: missing from Home Village master list")
         matches = [(entry, group) for entry, group in progress_items if entry["id"] == game_id]
         if not any(f"{group['assetFolder']}/{entry.get('image', '')}" == asset
                    and entry["name"] == name for entry, group in matches):

@@ -616,7 +616,7 @@ struct ProgressTabView: View {
         return VStack(spacing: 4) {
             ZStack(alignment: .topTrailing) {
                 Group {
-                    Image(item.assetName(for: level)).resizable().scaledToFit()
+                    GameFiles.image(item.assetName(for: level)).resizable().scaledToFit()
                 }
                 .frame(width: 58, height: 58)
                 .saturation(level == 0 ? 0 : 1)
@@ -662,17 +662,13 @@ struct ProgressTabView: View {
     }
 
     private func equipmentTile(_ item: EquipmentMetadata, level: Int) -> some View {
-        let isEpic = item.rarity == .epic
-        let isMax = level > 0 && level >= item.rarity.maxLevel
-        let fill = level == 0 ? Color(.secondarySystemGroupedBackground)
-            : isEpic ? (colorScheme == .dark ? Color(red: 0.35, green: 0.18, blue: 0.29)
-                                             : Color(red: 1, green: 0.84, blue: 0.92))
-            : (colorScheme == .dark ? Color(red: 0.16, green: 0.30, blue: 0.39)
-                                    : Color(red: 0.78, green: 0.91, blue: 1))
+        let isMax = level > 0 && level >= item.maxLevel
+        let fill = level == 0 && item.rarity != .legendary ? Color(.secondarySystemGroupedBackground)
+            : item.rarity.tint.opacity(colorScheme == .dark ? 0.30 : 0.40)
         let badgeFill = isMax ? Color(red: 1, green: 0.79, blue: 0.22) : Color(.secondarySystemGroupedBackground)
         let badgeEdge = isMax ? Color(red: 0.70, green: 0.44, blue: 0.04) : Color(.separator)
         return VStack(spacing: 4) {
-            Image(item.assetName)
+            GameFiles.image(item.assetName)
                 .resizable().scaledToFit().frame(width: 58, height: 58)
                 .saturation(level == 0 ? 0 : 1)
                 .opacity(level == 0 ? 0.4 : 1)
@@ -688,7 +684,7 @@ struct ProgressTabView: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(item.name), \(item.rarity.label), \(level == 0 ? "not unlocked" : "level \(level)"), overall max \(item.rarity.maxLevel)\(isMax ? ", overall maximum reached" : "")")
+        .accessibilityLabel("\(item.name), \(item.rarity.label), \(level == 0 ? "not unlocked" : "level \(level)"), overall max \(item.maxLevel)\(isMax ? ", overall maximum reached" : "")")
     }
 }
 
@@ -773,19 +769,20 @@ private struct ProgressStructureImage: View {
     var body: some View {
         #if canImport(UIKit)
         Group {
-            if loadedName == name, let loadedImage {
+            if loadedName == GameFiles.key(name), let loadedImage {
                 Image(uiImage: loadedImage).resizable().scaledToFit()
             } else {
                 Color.clear
             }
         }
-        .task(id: name) {
+        .task(id: GameFiles.key(name)) {
+            let requestedKey = GameFiles.key(name)
             let requestedName = name
             guard !Task.isCancelled else { return }
             let image = await ProgressStructureImageCache.loadImage(named: requestedName)
             guard !Task.isCancelled else { return }
             loadedImage = image
-            loadedName = requestedName
+            loadedName = requestedKey
         }
         #else
         Image(name).resizable().scaledToFit()
@@ -845,9 +842,9 @@ private enum ProgressStructureImageCache {
     }
 
     nonisolated static func trimmedImage(named name: String) -> UIImage? {
-        let key = NSString(string: name)
+        let key = GameFiles.key(name) as NSString
         if let cached = images.image(forKey: key) { return cached }
-        guard let source = UIImage(named: name) else { return nil }
+        guard let source = GameFiles.uiImage(named: name) else { return nil }
         let trimmed = trimTransparentEdges(from: source)
         let cost = trimmed.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
         images.insert(trimmed, forKey: key, cost: cost)
@@ -991,34 +988,6 @@ enum ProgressCatalog {
         let unlockTownHall: Int
         let requiredBuildingLevel: Int
     }
-    struct CatalogFile: Decodable {
-        let schemaVersion: Int
-        let sections: [Definition]
-    }
-
-    struct Definition: Decodable {
-        let id: String
-        let title: String
-        let export: String
-        let levels: String
-        let groups: [GroupDefinition]
-    }
-
-    struct GroupDefinition: Decodable {
-        let id: String
-        let title: String
-        let assetFolder: String
-        let items: [ItemDefinition]
-    }
-
-    struct ItemDefinition: Decodable {
-        let id: Int
-        let name: String
-        let image: String?
-        let imagePattern: String?
-        let moduleIds: [Int]?
-    }
-
     struct Level {
         let level: Int
         let required: Int
@@ -1054,6 +1023,7 @@ enum ProgressCatalog {
     }
 
     struct Group {
+        let startsAt: Date?
         let id: String
         let title: String
         let items: [Item]
@@ -1086,9 +1056,24 @@ enum ProgressCatalog {
         }
     }
 
-    static let sections: [Section] = {
-        guard let data = load("progress_sections", folder: "json"),
-              let file = try? JSONDecoder().decode(CatalogFile.self, from: data) else { return [] }
+    static var sections: [Section] { sections(at: Date()) }
+
+    static func sections(at now: Date) -> [Section] {
+        var result = allSections
+        if let index = result.firstIndex(where: { $0.id == "crafted_defenses" }) {
+            let crafted = result[index]
+            if let active = GameSections.activeSeason(crafted.groups.map(\.startsAt), at: now) {
+                result[index] = Section(id: crafted.id, title: crafted.title, exportKey: crafted.exportKey,
+                                        groups: [crafted.groups[active]])
+            }
+        }
+        return result
+    }
+
+    private static let allSectionsCache = GameCache<[Section]>()
+    private static var allSections: [Section] { allSectionsCache.value {
+        guard let file = GameSections.current ?? load("progress_sections", folder: "json").flatMap({ try? GameSections.decode($0) })
+        else { return [] }
         // Several categories share a source file (troops/dark troops/siege, buildings/walls).
         // Decode each source once during catalog construction.
         let parsedByFile = Dictionary(uniqueKeysWithValues: Set(file.sections.map(\.levels)).map {
@@ -1097,7 +1082,7 @@ enum ProgressCatalog {
         var sections = file.sections.map { definition in
             let parsed = parsedByFile[definition.levels] ?? [:]
             let groups = definition.groups.map { group in
-                Group(id: group.id, title: group.title, items: group.items.map { entry in
+                Group(startsAt: group.startsAt, id: group.id, title: group.title, items: group.items.map { entry in
                     let rawLevels = parsed[entry.id]?["levels"] as? [[String: Any]] ?? []
                     let unlockTownHall: Int
                     if definition.id == "squads" || definition.id == "spells" {
@@ -1151,7 +1136,7 @@ enum ProgressCatalog {
         sections.append(supercharges)
         if let crafted { sections.append(crafted) }
         return sections
-    }()
+    } }
 
     static var heroItems: [Item] {
         sections.first { $0.id == "heroes" }?.groups.flatMap(\.items) ?? []
@@ -1170,14 +1155,16 @@ enum ProgressCatalog {
         }
     }
 
-    private static let buildingFacilities: [Int: [[String: Any]]] = {
+    private static let buildingFacilitiesCache = GameCache<[Int: [[String: Any]]]>()
+    private static var buildingFacilities: [Int: [[String: Any]]] { buildingFacilitiesCache.value {
         let parsed = parsedEntries(file: "buildings")
         return [1000007, 1000020, 1000029, 1000068, 1000071, 1000106].reduce(into: [:]) { result, id in
             result[id] = parsed[id]?["levels"] as? [[String: Any]] ?? []
         }
-    }()
+    } }
 
-    private static let activeMiniLevelsByBuilding: [Int: [[String: Any]]] = {
+    private static let activeMiniLevelsByBuildingCache = GameCache<[Int: [[String: Any]]]>()
+    private static var activeMiniLevelsByBuilding: [Int: [[String: Any]]] { activeMiniLevelsByBuildingCache.value {
         guard let data = load("mini_levels", folder: "parsed_json_files"),
               let entries = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [:] }
         var levelsByName: [String: [[String: Any]]] = [:]
@@ -1193,14 +1180,15 @@ enum ProgressCatalog {
                   let levels = levelsByName[normalized(name)] else { return }
             result[pair.key] = levels
         }
-    }()
+    } }
 
-    static let maximumTownHallLevel: Int = {
+    private static let maximumTownHallLevelCache = GameCache<Int>()
+    static var maximumTownHallLevel: Int { maximumTownHallLevelCache.value {
         guard let data = load("game_constants", folder: "json"),
               let values = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let level = values["max_town_hall_level"] as? Int else { return 0 }
         return level
-    }()
+    } }
 
     static func superchargeDefinition(for item: Item) -> SuperchargeDefinition? {
         guard let miniLevels = activeMiniLevelsByBuilding[item.id],

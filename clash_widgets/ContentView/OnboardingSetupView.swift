@@ -552,7 +552,7 @@ private struct ProfileSetupPane: View {
             "town_hall/TownHall"
         ]
         for name in candidates {
-            if let image = UIImage(named: name) {
+            if let image = GameFiles.uiImage(named: name) {
                 return image
             }
         }

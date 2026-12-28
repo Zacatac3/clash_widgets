@@ -492,7 +492,7 @@ struct ProfileDetailView: View {
             "town_hall/\(padded)"
         ]
         for name in candidates {
-            if let image = UIImage(named: name) {
+            if let image = GameFiles.uiImage(named: name) {
                 return image
             }
         }
@@ -777,15 +777,16 @@ struct ProfileDetailView: View {
         )
     }
 
-    // Only bundled definitions are cached; profile levels and costs remain reactive.
-    private static let helperDefinitions: [HelperData] = {
-        guard let jsonPath = Bundle.main.path(forResource: "villager_apprentices", ofType: "json", inDirectory: "json/parsed_json_files"),
+    // Only catalog definitions are cached; profile levels and costs remain reactive.
+    private static let helperDefinitionsCache = GameCache<[HelperData]>()
+    private static var helperDefinitions: [HelperData] { helperDefinitionsCache.value {
+        guard let jsonPath = GameFiles.current.json?.appendingPathComponent("parsed_json_files/villager_apprentices.json").path,
               let jsonData = try? Data(contentsOf: URL(fileURLWithPath: jsonPath)),
               let helpers = try? JSONDecoder().decode([HelperData].self, from: jsonData) else {
             return []
         }
         return helpers
-    }()
+    } }
 
     private func loadHelperGemCosts() -> [HelperGemCostInfo] {
         guard townHallLevel >= 9 else { return [] }
@@ -860,7 +861,7 @@ struct ProfileDetailView: View {
                     let actualMaxLevel = hero.maxLevel
                     HStack {
                         if let assetName = heroAssetName(hero.name) {
-                            Image(assetName)
+                            GameFiles.image(assetName)
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 32, height: 32)

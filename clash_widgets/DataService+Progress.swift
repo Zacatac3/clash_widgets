@@ -2,20 +2,27 @@ import Foundation
 
 extension DataService {
     func townHallProgressRows() -> [TownHallProgress] {
-        guard let export = currentExport() else { return [] }
+        guard let export = currentExport(), let master = GameSections.current else { return [] }
+        let structures = master.homeIDs(in: "buildings").union(master.homeIDs(in: "walls"))
+        let lab = master.homeIDs(in: "lab")
+        let petIDs = master.homeIDs(in: "pets")
+        let heroIDs = master.homeIDs(in: "buildings", category: "heroes")
         let townHallLevels = cachedTownHallLevels ?? loadTownHallLevelsData() ?? []
         let buildingNameToId = cachedBuildingNameToId ?? loadBuildingNameToIdData() ?? [:]
         let parsedBuildings = cachedParsedBuildings ?? loadParsedBuildingsData() ?? []
-        let parsedBuildingsById = makeParsedBuildingsByIdMap(parsedBuildings)
+        let parsedBuildingsById = makeParsedBuildingsByIdMap(parsedBuildings.filter { structures.contains($0.id) })
 
-        let labUnits = loadParsedUnits(fileName: "characters.json")
-        let labSpells = loadParsedUnits(fileName: "spells.json")
-        let pets = loadParsedUnits(fileName: "pets.json")
-        let heroes = loadParsedUnits(fileName: "heroes.json")
+        let labUnits = loadParsedUnits(fileName: "characters.json").filter { lab.contains($0.key) }
+        let labSpells = loadParsedUnits(fileName: "spells.json").filter { lab.contains($0.key) }
+        let pets = loadParsedUnits(fileName: "pets.json").filter { petIDs.contains($0.key) }
+        let heroes = loadParsedUnits(fileName: "heroes.json").filter { heroIDs.contains($0.key) }
 
         let currentBuildingCounts = countsByLevel(from: export.buildings)
         let currentWallCounts = countsByLevel(from: export.buildings)
-        let currentUnitLevels = levelsById(from: export.units)
+        var currentUnitLevels = levelsById(from: export.units)
+        for siege in export.siegeMachines ?? [] {
+            currentUnitLevels[siege.data] = max(currentUnitLevels[siege.data] ?? 0, siege.lvl)
+        }
         let currentSpellLevels = levelsById(from: export.spells)
         let currentPetLevels = levelsById(from: export.pets)
         let currentHeroLevels = levelsById(from: export.heroes)

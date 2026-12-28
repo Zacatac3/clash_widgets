@@ -10,8 +10,6 @@ struct EquipmentView: View {
     @AppStorage("adsPreference") private var adsPreference: AdsPreference = .fullScreen
 
     private static let allHeroesLabel = "All Heroes"
-    private static let oreCostTable = OreCostTable.shared
-    private static let equipmentMetadata = EquipmentDataStore.shared
 
     var body: some View {
         NavigationStack {
@@ -73,6 +71,8 @@ struct EquipmentView: View {
             switch rarityFilter {
             case .all:
                 return "Total to max all equipment"
+            case .legendary:
+                return "Total to max all legendary equipment"
             case .epic:
                 return "Total to max all epic equipment"
             case .common:
@@ -129,9 +129,7 @@ struct EquipmentView: View {
         return ForEach(groupedHeroes(in: groups), id: \.self) { hero in
             Section {
                 ForEach(groups[hero] ?? []) { entry in
-                    let totals = EquipmentView.oreCostTable
-                        .totalCost(from: entry.level, to: entry.maxLevel)
-                        .adjusted(for: entry.rarity)
+                    let totals = OreCostTable.shared.remaining(for: entry.rarity, after: entry.level)
                     EquipmentRow(entry: entry, totals: totals)
                         .opacity(entry.isHidden ? 0.6 : 1.0)
                 }
@@ -194,7 +192,9 @@ struct EquipmentView: View {
                 case .common:
                     return entry.rarity == .common
                 case .epic:
-                    return entry.rarity == .epic
+                    return entry.rarity.displayRarity == .epic
+                case .legendary:
+                    return entry.rarity == .legendary
                 }
             }
             .filter { entry in
@@ -211,7 +211,7 @@ struct EquipmentView: View {
                 if lhs.hero != rhs.hero {
                     return lhs.hero < rhs.hero
                 }
-                if lhs.rarity != rhs.rarity {
+                if lhs.rarity.sortRank != rhs.rarity.sortRank {
                     return lhs.rarity.sortRank < rhs.rarity.sortRank
                 }
                 return lhs.name < rhs.name
@@ -233,9 +233,7 @@ struct EquipmentView: View {
 
     private var totalOreCost: OreTotals {
         filteredEntries.reduce(OreTotals()) { partial, entry in
-            let totals = EquipmentView.oreCostTable
-                .totalCost(from: entry.level, to: entry.maxLevel)
-                .adjusted(for: entry.rarity)
+            let totals = OreCostTable.shared.remaining(for: entry.rarity, after: entry.level)
             return partial + totals
         }
     }
@@ -249,7 +247,7 @@ struct EquipmentView: View {
             if lhs.hero != rhs.hero {
                 return lhs.hero < rhs.hero
             }
-            if lhs.rarity != rhs.rarity {
+            if lhs.rarity.sortRank != rhs.rarity.sortRank {
                 return lhs.rarity.sortRank < rhs.rarity.sortRank
             }
             return lhs.name < rhs.name
@@ -262,7 +260,7 @@ struct EquipmentView: View {
         let hasEquipmentUnlocked = profile.townHallLevel >= 8
         let levelsByName = EquipmentDataStore.apiLevels(in: profile.heroEquipment ?? [])
 
-        return EquipmentView.equipmentMetadata.entries.compactMap { metadata in
+        return EquipmentDataStore.shared.entries.compactMap { metadata in
             let heroUnlockLevel = heroUnlockTownHall(metadata.hero)
             guard profile.townHallLevel >= heroUnlockLevel else {
                 return nil
@@ -270,7 +268,7 @@ struct EquipmentView: View {
             let lookupKey = metadata.name.lowercased()
             let apiLevel = levelsByName[lookupKey]
             let level = hasEquipmentUnlocked ? (apiLevel ?? 0) : 0
-            let maxLevel = metadata.rarity.maxLevel
+            let maxLevel = metadata.maxLevel
             let isUnlocked = hasEquipmentUnlocked && apiLevel != nil
             let isHidden = dataService.isEquipmentHidden(named: metadata.name)
 
@@ -348,8 +346,7 @@ private struct EquipmentRow: View {
     private var levelCosts: [(level: Int, cost: OreTotals)] {
         guard entry.level < entry.maxLevel else { return [] }
         return (entry.level + 1...entry.maxLevel).compactMap { level in
-            let cost = OreCostTable.levelCost(for: level)
-                .adjusted(for: entry.rarity)
+            let cost = OreCostTable.shared.cost(for: entry.rarity, level: level)
             return (level: level, cost: cost)
         }
     }
@@ -357,18 +354,18 @@ private struct EquipmentRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
-                Image(entry.assetName)
+                GameFiles.image(entry.assetName)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 36, height: 36)
                     .saturation(entry.isUnlocked ? 1 : 0)
                     .opacity(entry.isUnlocked ? 1 : 0.4)
                     .padding(6)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color(.tertiarySystemBackground)))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(entry.rarity.tint.opacity(0.25)))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(entry.name)
                         .font(.headline)
-                    Text(entry.hero)
+                    Text("\(entry.hero) · \(entry.rarity.label)")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -423,7 +420,7 @@ private struct HeroSectionHeader: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(heroAssetName)
+            GameFiles.image(heroAssetName)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 28, height: 28)
@@ -497,200 +494,11 @@ private struct OreBadge: View {
     }
 }
 
-private struct OreTotals: Equatable {
-    var shiny: Int = 0
-    var glowy: Int = 0
-    var starry: Int = 0
-
-    static func + (lhs: OreTotals, rhs: OreTotals) -> OreTotals {
-        OreTotals(
-            shiny: lhs.shiny + rhs.shiny,
-            glowy: lhs.glowy + rhs.glowy,
-            starry: lhs.starry + rhs.starry
-        )
-    }
-
-    func adjusted(for rarity: EquipmentRarity) -> OreTotals {
-        switch rarity {
-        case .common:
-            // Common equipment costs only Shiny and Glowy ore — no Starry
-            return OreTotals(shiny: shiny, glowy: glowy, starry: 0)
-        case .epic:
-            // Epic equipment costs Shiny, Glowy, and Starry ore
-            return self
-        }
-    }
-}
-
-private struct OreCostTable {
-    struct LevelCost {
-        let level: Int
-        let shiny: Int
-        let glowy: Int
-        let starry: Int
-        let cumulativeShiny: Int
-        let cumulativeGlowy: Int
-        let cumulativeStarry: Int
-    }
-
-    let levels: [Int: LevelCost]
-    let maxLevel: Int
-
-    func totalCost(from currentLevel: Int, to maxLevel: Int) -> OreTotals {
-        guard currentLevel < maxLevel else { return OreTotals() }
-        let cappedMax = min(maxLevel, self.maxLevel)
-        let cappedCurrent = max(0, min(currentLevel, cappedMax))
-
-        if let maxCost = levels[cappedMax], let currentCost = levels[cappedCurrent] {
-            return OreTotals(
-                shiny: maxCost.cumulativeShiny - currentCost.cumulativeShiny,
-                glowy: maxCost.cumulativeGlowy - currentCost.cumulativeGlowy,
-                starry: maxCost.cumulativeStarry - currentCost.cumulativeStarry
-            )
-        }
-
-        var totals = OreTotals()
-        if cappedCurrent < cappedMax {
-            for level in (cappedCurrent + 1)...cappedMax {
-                if let cost = levels[level] {
-                    totals.shiny += cost.shiny
-                    totals.glowy += cost.glowy
-                    totals.starry += cost.starry
-                }
-            }
-        }
-        return totals
-    }
-
-    static let shared = load()
-
-    static func load() -> OreCostTable {
-        // Try all candidate json folder locations (handles folder references and app group)
-        for folder in DataService.candidateFolderURLs(named: "json") {
-            let url = folder.appendingPathComponent("ore_costs.csv")
-            if let data = try? Data(contentsOf: url),
-               let text = String(data: data, encoding: .utf8) {
-                let result = parse(csv: text)
-                if result.maxLevel > 0 { return result }  // only accept if it actually parsed ore data
-            }
-        }
-        // Legacy direct bundle lookups
-        if let url = Bundle.main.url(forResource: "ore_costs", withExtension: "csv", subdirectory: "json")
-            ?? Bundle.main.url(forResource: "ore_costs", withExtension: "csv"),
-           let data = try? Data(contentsOf: url),
-           let text = String(data: data, encoding: .utf8) {
-            let result = parse(csv: text)
-            if result.maxLevel > 0 { return result }
-        }
-        // Fall back to embedded data (covers levels 1-27, sufficient for all current equipment)
-        return parse(csv: defaultCSV)
-    }
-
-    static func levelCost(for level: Int) -> OreTotals {
-        guard let cost = OreCostTable.shared.levels[level] else { return OreTotals() }
-        return OreTotals(shiny: cost.shiny, glowy: cost.glowy, starry: cost.starry)
-    }
-
-    static func parse(csv: String) -> OreCostTable {
-        let lines = csv
-            .split(whereSeparator: \.isNewline)
-            .map { String($0) }
-        guard lines.count > 1 else {
-            return OreCostTable(levels: [:], maxLevel: 0)
-        }
-
-        var parsed: [Int: LevelCost] = [:]
-        var maxLevel = 0
-
-        for line in lines.dropFirst() {
-            let columns = line.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
-            guard columns.count >= 7,
-                  let level = Int(columns[0]),
-                  let shiny = Int(columns[1]),
-                  let glowy = Int(columns[2]),
-                  let starry = Int(columns[3]),
-                  let cumulativeShiny = Int(columns[4]),
-                  let cumulativeGlowy = Int(columns[5]),
-                  let cumulativeStarry = Int(columns[6])
-            else { continue }
-
-            parsed[level] = LevelCost(
-                level: level,
-                shiny: shiny,
-                glowy: glowy,
-                starry: starry,
-                cumulativeShiny: cumulativeShiny,
-                cumulativeGlowy: cumulativeGlowy,
-                cumulativeStarry: cumulativeStarry
-            )
-            maxLevel = max(maxLevel, level)
-        }
-
-        return OreCostTable(levels: parsed, maxLevel: maxLevel)
-    }
-
-    private static let defaultCSV = """
-Level,Shiny Ore Cost,Glowy Ore Cost,Starry Ore Cost,Cumulative Shiny,Cumulative Glowy,Cumulative Starry
-1,0,0,0,0,0,0
-2,120,0,0,120,0,0
-3,240,20,0,360,20,0
-4,400,0,0,760,20,0
-5,600,0,0,1360,20,0
-6,840,100,0,2200,120,0
-7,1120,0,0,3320,120,0
-8,1440,0,0,4760,120,0
-9,1800,200,10,6560,320,10
-10,1900,0,0,8460,320,10
-11,2000,0,0,10460,320,10
-12,2100,400,20,12560,720,30
-13,2200,0,0,14760,720,30
-14,2300,0,0,17060,720,30
-15,2400,600,30,19460,1320,60
-16,2500,0,0,21960,1320,60
-17,2600,0,0,24560,1320,60
-18,2700,600,50,27260,1920,110
-19,2800,0,0,30060,1920,110
-20,2900,0,0,32960,1920,110
-21,3000,600,100,35960,2520,210
-22,3100,0,0,39060,2520,210
-23,3200,0,0,42260,2520,210
-24,3300,600,120,45560,3120,330
-25,3400,0,0,48960,3120,330
-26,3500,0,0,52460,3120,330
-27,3600,600,150,56060,3720,480
-"""
-}
-
-struct EquipmentMetadata: Decodable, Hashable {
-    let name: String
-    let hero: String
-    let rarity: EquipmentRarity
-
-    var assetName: String { "equipment/\(name.slugifiedAssetName)" }
-
-    private enum CodingKeys: String, CodingKey {
-        case name
-        case hero
-        case rarity
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.name = try container.decode(String.self, forKey: .name)
-        self.hero = try container.decode(String.self, forKey: .hero)
-        let rarityRaw = (try? container.decode(String.self, forKey: .rarity)) ?? "common"
-        self.rarity = EquipmentRarity(rawValue: rarityRaw.lowercased()) ?? .common
-    }
-}
-
-private struct EquipmentDataFile: Decodable {
-    let equipment: [EquipmentMetadata]
-}
-
 struct HeroConfigStore {
     let configs: [HeroConfig]
 
-    static let shared = HeroConfigStore.load()
+    private static let cache = GameCache<HeroConfigStore>()
+    static var shared: Self { cache.value { load() } }
 
     static func load() -> HeroConfigStore {
         // Try all candidate json folder locations
@@ -724,7 +532,8 @@ struct HeroConfigStore {
 struct EquipmentDataStore {
     let entries: [EquipmentMetadata]
 
-    static let shared = EquipmentDataStore.load()
+    private static let cache = GameCache<EquipmentDataStore>()
+    static var shared: Self { cache.value { load() } }
 
     // The API lists owned equipment only; keep missing catalog entries at level zero.
     static func apiLevels(in equipment: [HeroEquipment]) -> [String: Int] {
@@ -732,22 +541,7 @@ struct EquipmentDataStore {
     }
 
     static func load() -> EquipmentDataStore {
-        // Try all candidate json folder locations (handles folder references and app group)
-        for folder in DataService.candidateFolderURLs(named: "json") {
-            let url = folder.appendingPathComponent("equipment_data.json")
-            if let data = try? Data(contentsOf: url),
-               let decoded = try? JSONDecoder().decode(EquipmentDataFile.self, from: data) {
-                return EquipmentDataStore(entries: decoded.equipment)
-            }
-        }
-        // Legacy direct bundle lookups
-        if let url = Bundle.main.url(forResource: "equipment_data", withExtension: "json", subdirectory: "json")
-            ?? Bundle.main.url(forResource: "equipment_data", withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let decoded = try? JSONDecoder().decode(EquipmentDataFile.self, from: data) {
-            return EquipmentDataStore(entries: decoded.equipment)
-        }
-        return EquipmentDataStore(entries: [])
+        EquipmentDataStore(entries: GameSections.current?.equipment ?? [])
     }
 }
 
@@ -758,22 +552,6 @@ private extension NumberFormatter {
         formatter.maximumFractionDigits = 0
         return formatter
     }()
-}
-
-extension String {
-    var slugifiedAssetName: String {
-        let lowered = lowercased()
-        let allowed = lowered.map { char -> Character in
-            if char.isLetter || char.isNumber {
-                return char
-            }
-            return "_"
-        }
-        let collapsed = String(allowed)
-            .replacingOccurrences(of: "__+", with: "_", options: .regularExpression)
-            .trimmingCharacters(in: CharacterSet(charactersIn: "_"))
-        return collapsed
-    }
 }
 
 extension Int {
@@ -805,7 +583,7 @@ private struct EquipmentVisibilitySheet: View {
         return grouped
             .map { hero, items in
                 let sortedItems = items.sorted { lhs, rhs in
-                    if lhs.rarity != rhs.rarity {
+                    if lhs.rarity.sortRank != rhs.rarity.sortRank {
                         return lhs.rarity.sortRank < rhs.rarity.sortRank
                     }
                     return lhs.name < rhs.name
@@ -856,7 +634,7 @@ private struct EquipmentVisibilitySheet: View {
             onSetHidden(entry.name, !hidden)
         } label: {
             HStack(spacing: 10) {
-                Image(entry.assetName)
+                GameFiles.image(entry.assetName)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 24, height: 24)
@@ -878,5 +656,15 @@ private struct EquipmentVisibilitySheet: View {
 
     private func isHidden(_ entry: EquipmentEntry) -> Bool {
         hiddenNames.contains(entry.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+    }
+}
+
+extension EquipmentRarity {
+    var tint: Color {
+        switch self {
+        case .common: return Color(red: 0.47, green: 0.77, blue: 0.96)
+        case .epic, .epic2: return Color(red: 0.96, green: 0.53, blue: 0.75)
+        case .legendary: return Color(red: 1, green: 0.80, blue: 0.12)
+        }
     }
 }

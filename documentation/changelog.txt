@@ -213,3 +213,14 @@ Town Hall 19 Update + better support for Multi Account Users
 *Changes and Fixes*
 - Major backend performance improvements
 - Fixed many areas that cause temporary lag spikes or scroll lag
+
+1.4.1 - 12/27/26
+New equipment rarity + crafted Defenses
+
+*What's New*
+- added a new category for legendary equipment in the equipment tab
+- added legendary equipment to the progress tab and share progress
+
+*Changes and Fixes*
+- added blizzard axe
+- added new clan capital crafted defenses

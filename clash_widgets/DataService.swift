@@ -215,7 +215,8 @@ class DataService: ObservableObject {
         let buildResource: String
     }
 
-    private static let highestWallLevelUnlockedCountsByWallLevel: [Int: Int] = {
+    private static let highestWallLevelUnlockedCountsByWallLevelCache = GameCache<[Int: Int]>()
+    private static var highestWallLevelUnlockedCountsByWallLevel: [Int: Int] { highestWallLevelUnlockedCountsByWallLevelCache.value {
         for folder in candidateFolderURLs(named: "json") {
             let url = folder.appendingPathComponent("game_constants.json")
             guard let data = try? Data(contentsOf: url),
@@ -226,7 +227,7 @@ class DataService: ObservableObject {
             })
         }
         return [:]
-    }()
+    } }
 
     var currentProfile: PlayerAccount? {
         if let id = selectedProfileID,
@@ -236,9 +237,22 @@ class DataService: ObservableObject {
         return profiles.first
     }
 
-    init(apiKey: String? = nil) {
-        self.apiKey = apiKey
-        loadFromStorage()
+    @Published private(set) var catalogRevision = GameFiles.current.revision
+
+    @objc private func gameCatalogChanged() {
+        guard catalogRevision != GameFiles.current.revision else { return }
+        cachedParsedUnits.removeAll()
+        cachedWeaponUpgradeLevelsByInternalName.removeAll()
+        mapping = Self.loadNameMapping()
+        characterNameToId = Self.loadNameToIdMap(fileName: "characters_json_map.json")
+        seasonalDefenseModuleNameOverrides = Self.loadSeasonalDefenseModuleNameOverrides()
+        loadGameTables()
+        // Saved timers, including retired defenses, keep their original end times.
+        catalogRevision = GameFiles.current.revision
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    private func loadGameTables() {
         loadUpgradeDurations()
         cachedParsedBuildings = loadParsedBuildingsData()
         cachedTownHallLevels = loadTownHallLevelsData()
@@ -247,6 +261,14 @@ class DataService: ObservableObject {
         cachedMiniLevelsByName = makeMiniLevelsByInternalName(cachedMiniLevels ?? [])
         cachedMiniLevelsNameMap = loadMiniLevelsNameMap()
         cachedHelperLevelsByName = loadHelperLevelsData()
+    }
+
+    init(apiKey: String? = nil) {
+        self.apiKey = apiKey
+        loadFromStorage()
+        loadGameTables()
+        NotificationCenter.default.addObserver(self, selector: #selector(gameCatalogChanged),
+                                               name: .gameCatalogChanged, object: nil)
         loadWarFromCache()
         loadClanStatsFromCache()
         saveToStorage()
@@ -285,8 +307,10 @@ class DataService: ObservableObject {
         let parsedBuildings = cachedParsedBuildings ?? loadParsedBuildingsData() ?? []
         let byId = makeParsedBuildingsByIdMap(parsedBuildings)
 
+        guard let master = GameSections.current else { return [] }
+        let approved = master.homeIDs(in: "buildings").union(master.homeIDs(in: "walls"))
         var results: [RemainingBuildingUpgrade] = []
-        for building in buildingList {
+        for building in buildingList where approved.contains(building.data) {
             guard let currentLevel = building.lvl else { continue }
 
             if building.data == 1000001,
@@ -853,7 +877,8 @@ class DataService: ObservableObject {
     func finishTrackedUpgrade(_ upgradeID: UUID, completed: Bool) -> Bool {
         guard let upgrade = activeUpgrades.first(where: { $0.id == upgradeID }) else { return false }
         let updatedJSON = upgrade.updatingExport(rawJSON, completed: completed)
-        guard !completed || updatedJSON != nil else { return false }
+        let retired = upgrade.isSeasonalDefense == true && GameSections.retiredDefenseIDs(at: Date()).contains(upgrade.dataId ?? -1)
+        guard !completed || updatedJSON != nil || retired else { return false }
         if let updatedJSON { rawJSON = updatedJSON }
         updateCurrentProfile { profile in
             profile.activeBoosts.removeAll { $0.targetUpgradeId == upgradeID }
@@ -1665,6 +1690,10 @@ class DataService: ObservableObject {
     static func candidateFolderURLs(named folderName: String) -> [URL] {
         let bundle = Bundle.main
         let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: DataService.appGroup)
+        if let root = GameFiles.current.root?.appendingPathComponent("json") {
+            // Complete snapshots must not be overwritten by later legacy search paths.
+            return [folderName == "json" ? root : root.appendingPathComponent(folderName)]
+        }
         var urls: [URL] = []
 
         if let url = bundle.url(forResource: folderName, withExtension: nil) {
@@ -1799,7 +1828,6 @@ class DataService: ObservableObject {
                 ?? export.buildings?.first(where: { $0.data == 1000039 })?.lvl
                 ?? 0
             let upgrades = collectUpgrades(from: export)
-                .sorted(by: { $0.endTime < $1.endTime })
             let inferredBuilderCount = upgrades.filter { $0.category == .builderVillage && !$0.usesGoblin }.count
             let importTimestamp = Date()
             let normalizedTag = export.tag?.replacingOccurrences(of: "#", with: "").uppercased()
@@ -1808,7 +1836,9 @@ class DataService: ObservableObject {
             updateCurrentProfile { profile in
                 profile.rawJSON = input
                 profile.lastImportDate = importTimestamp
-                profile.activeUpgrades = upgrades
+                let finishing = GameSections.carryOver(profile.activeUpgrades, boosts: profile.activeBoosts,
+                                                       for: profile.tag, into: export, at: importTimestamp)
+                profile.activeUpgrades = (upgrades + finishing).sorted { $0.endTime < $1.endTime }
                 profile.helperCooldownOverrides = [:]
                 if inferredBuilderCount > profile.builderCount {
                     profile.builderCount = inferredBuilderCount
@@ -1851,8 +1881,10 @@ class DataService: ObservableObject {
         guard let data = sanitizedClipboardData(from: input) else { return nil }
         let decoder = JSONDecoder()
         guard let export = try? decoder.decode(CoCExport.self, from: data) else { return nil }
-        return collectUpgrades(from: export)
-            .sorted(by: { $0.endTime < $1.endTime })
+        let finishing = currentProfile.map {
+            GameSections.carryOver($0.activeUpgrades, boosts: $0.activeBoosts, for: $0.tag, into: export, at: Date())
+        } ?? []
+        return (collectUpgrades(from: export) + finishing).sorted { $0.endTime < $1.endTime }
     }
 
     private func sanitizedClipboardData(from input: String) -> Data? {
@@ -2290,6 +2322,7 @@ class DataService: ObservableObject {
         let bundle = Bundle.main
         let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: DataService.appGroup)
         let candidates: [URL?] = [
+            GameFiles.current.json?.appendingPathComponent("mapping.json"),
             bundle.url(forResource: "mapping", withExtension: "json", subdirectory: "json"),
             bundle.url(forResource: "json", withExtension: nil)?.appendingPathComponent("mapping.json"),
             bundle.url(forResource: "mapping", withExtension: "json"),

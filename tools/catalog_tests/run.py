@@ -29,6 +29,7 @@ with tempfile.TemporaryDirectory(prefix="clashboard-catalog-tests-") as temporar
     executable = Path(temporary) / "checks"
     subprocess.run(["xcrun", "swiftc", "-module-cache-path", "/tmp/clashboard-swift-module-cache",
                     str(root / "clash_widgets/Models.swift"),
+                    str(root / "clash_widgets/GameFiles.swift"), str(root / "clash_widgets/GameCatalog.swift"),
                     str(root / "clash_widgets/UpgradePresentationCatalog.swift"),
                     str(main), "-o", str(executable)], check=True)
     subprocess.run([str(executable), str(root / "clash_widgets/json")], check=True)
@@ -69,7 +70,6 @@ with tempfile.TemporaryDirectory(prefix="clashboard-catalog-tests-") as temporar
     assert (data / "mapping.json").read_bytes() == mapping_before
     sync.synchronize(fixture)
     assert json.loads((data / "mapping.json").read_text())["4000195"] == squad["name"]
-    assert json.loads((data / "master_lists/home_village_master_upgrades.json").read_text())["sections"]["lab"]["squads"]["4000195"] == squad["name"]
     assert json.loads((data / "game_constants.json").read_text())["highest_wall_level_unlock_caps"]["20"] == 150
     assert sync.synchronize(fixture, check=True)[0] == []
     squad["id"] = 999999999

@@ -414,34 +414,17 @@ enum AchievementFilter: String, CaseIterable, Identifiable {
     }
 }
 
-enum EquipmentRarity: String {
-    case common
-    case epic
+// The JSON key determines the ore curve. Both epic curves share one UI rarity.
+nonisolated enum EquipmentRarity: String, Codable, CaseIterable {
+    case common, epic, epic2, legendary
 
-    var label: String { rawValue.capitalized }
-
-    static func from(maxLevel: Int) -> EquipmentRarity {
-        if maxLevel >= 27 {
-            return .epic
-        }
-        return .common
-    }
-
-    var maxLevel: Int {
-        switch self {
-        case .common:
-            return 18
-        case .epic:
-            return 27
-        }
-    }
-
+    var displayRarity: Self { self == .epic2 ? .epic : self }
+    var label: String { displayRarity.rawValue.capitalized }
     var sortRank: Int {
         switch self {
-        case .common:
-            return 0
-        case .epic:
-            return 1
+        case .common: return 0
+        case .epic, .epic2: return 1
+        case .legendary: return 2
         }
     }
 }
@@ -450,6 +433,7 @@ enum EquipmentRarityFilter: String, CaseIterable, Identifiable {
     case all
     case common
     case epic
+    case legendary
 
     var id: String { rawValue }
 
@@ -461,6 +445,8 @@ enum EquipmentRarityFilter: String, CaseIterable, Identifiable {
             return "Common"
         case .epic:
             return "Epic"
+        case .legendary:
+            return "Legendary"
         }
     }
 }

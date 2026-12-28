@@ -120,9 +120,9 @@ struct BuilderRow: View {
 
     #if canImport(UIKit)
     private func trimmedIcon(named name: String) -> UIImage? {
-        let key = name as NSString
+        let key = GameFiles.key(name) as NSString
         if let cached = Self.iconCache.object(forKey: key) { return cached }
-        guard let source = UIImage(named: name) else { return nil }
+        guard let source = GameFiles.uiImage(named: name) else { return nil }
         let trimmed = trimTransparentEdges(from: source)
         let cost = trimmed.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
         Self.iconCache.setObject(trimmed, forKey: key, cost: cost)

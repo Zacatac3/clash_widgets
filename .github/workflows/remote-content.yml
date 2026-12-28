@@ -1,9 +1,9 @@
 name: Validate remote content
 on:
   push:
-    paths: ['remote/**', 'remote_dev/**', 'tools/validate_remote_content.py', '.github/workflows/remote-content.yml']
+    paths: ['remote/**', 'remote_dev/**', 'tools/validate_remote_content.py', 'tools/publish_game_catalog.py', 'tools/game_asset_baseline.json', 'clash_widgets/json/game_manifest.json', '.github/workflows/remote-content.yml']
   pull_request:
-    paths: ['remote/**', 'remote_dev/**', 'tools/validate_remote_content.py', '.github/workflows/remote-content.yml']
+    paths: ['remote/**', 'remote_dev/**', 'tools/validate_remote_content.py', 'tools/publish_game_catalog.py', 'tools/game_asset_baseline.json', 'clash_widgets/json/game_manifest.json', '.github/workflows/remote-content.yml']
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -14,3 +14,5 @@ jobs:
           python-version: '3.12'
       - run: python3 tools/validate_remote_content.py
       - run: python3 tools/validate_remote_content.py remote_dev
+      - run: python3 tools/publish_game_catalog.py --check
+      - run: python3 tools/publish_game_catalog.py --dev --check

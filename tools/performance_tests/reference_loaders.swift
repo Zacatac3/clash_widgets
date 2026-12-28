@@ -265,7 +265,9 @@
                 case .common:
                     return entry.rarity == .common
                 case .epic:
-                    return entry.rarity == .epic
+                    return entry.rarity == .epic || entry.rarity == .epic2
+                case .legendary:
+                    return entry.rarity == .legendary
                 }
             }
             .filter { entry in
@@ -282,7 +284,7 @@
                 if lhs.hero != rhs.hero {
                     return lhs.hero < rhs.hero
                 }
-                if lhs.rarity != rhs.rarity {
+                if lhs.rarity.sortRank != rhs.rarity.sortRank {
                     return lhs.rarity.sortRank < rhs.rarity.sortRank
                 }
                 return lhs.name < rhs.name
@@ -293,7 +295,7 @@
         Dictionary(grouping: filteredEntries, by: { $0.hero })
             .mapValues { entries in
                 entries.sorted { lhs, rhs in
-                    if lhs.rarity != rhs.rarity {
+                    if lhs.rarity.sortRank != rhs.rarity.sortRank {
                         return lhs.rarity.sortRank < rhs.rarity.sortRank
                     }
                     return lhs.name < rhs.name

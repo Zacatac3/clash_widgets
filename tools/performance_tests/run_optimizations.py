@@ -19,7 +19,7 @@ wall_reference = between(reference, '// WALL_REFERENCE', '// HELPER_REFERENCE')
 helper_reference = between(reference, '// HELPER_REFERENCE', '// EQUIPMENT_REFERENCE')
 duration_current = between(service, '    private static func loadDurationsFromParsedJSON()', '    private func parseUpgradeDurationsJSON')
 wall_source = (root / 'clash_widgets/ContentView/DashboardView.swift').read_text()
-wall_current = between(wall_source, '    private static let loadTownHallLimitsCache', '    private var wallProgressSummary:')
+wall_current = between(wall_source, '    private static let loadTownHallLimitsStore', '    private var wallProgressSummary:')
 helper_source = (root / 'clash_widgets/ContentView/ProfileDetailView.swift').read_text()
 helper_current = between(helper_source, '    private static let helperDefinitions', '    private var heroShowcase:')
 export_current = between(service, '    private var lastDecodedExportInput:', '    enum ClipboardImportResult')
@@ -60,7 +60,7 @@ for name, src in [('ReferenceHelper', helper_reference), ('CurrentHelper', helpe
     code += 'struct ' + name + ''' {
  let townHallLevel: Int
  let dataService: DataService
-''' + public(src.replace('Bundle.main.path', 'TestBundle.path')) + '\n}\n'
+''' + public(src.replace('Bundle.main.path', 'TestBundle.path').replace('GameFiles.current.json?.appendingPathComponent("parsed_json_files/villager_apprentices.json").path', 'TestBundle.path(forResource: "villager_apprentices", ofType: "json", inDirectory: "json/parsed_json_files")')) + '\n}\n'
 code += 'class ExportDecoder {\n' + public(export_current + sanitizer) + '\n}\n'
 code += r'''
 func checkDurations() {
@@ -145,7 +145,7 @@ equipment_source = (root / 'clash_widgets/ContentView/EquipmentTabView.swift').r
 equipment_current = between(equipment_source, '    private var filteredEntries:', '    private var totalOreCost:')
 equipment_reference = reference[reference.index('// EQUIPMENT_REFERENCE'):]
 entry = between(equipment_source, 'private struct EquipmentEntry:', 'private struct EquipmentRow:')
-code += between(equipment_source, 'extension String {', 'extension Int {')
+
 code += public(entry) + """
 struct HeroConfigStore {
  static let shared = HeroConfigStore()
@@ -166,7 +166,7 @@ code += r'''
 let entries = (0..<48).reversed().map { i in
  EquipmentEntry(name: "Item \(i)", level: i % 27, maxLevel: 27,
  hero: ["Archer Queen", "Barbarian King", "Future Hero", ""][i % 4],
- rarity: i % 3 == 0 ? .epic : .common, isUnlocked: i % 2 == 0, isHidden: i % 5 == 0)
+ rarity: EquipmentRarity.allCases[(i / 4) % 4], isUnlocked: i % 2 == 0, isHidden: i % 5 == 0)
 }
 for rarity in EquipmentRarityFilter.allCases {
  for hero in ["All Heroes", "Archer Queen", "Future Hero", "Unknown"] {
@@ -180,7 +180,7 @@ for rarity in EquipmentRarityFilter.allCases {
   }
  }
 }
-print("PASS: equipment grouping/order matches baseline across 48 filter combinations")
+print("PASS: equipment grouping/order matches baseline across 64 filter combinations")
 '''
 
 boost_source = (root / 'clash_widgets/ContentView/BoostView.swift').read_text()
@@ -235,7 +235,7 @@ print("PASS: boost clock idle, active cadence, expiry/persistence, cancellation 
 '''
 with tempfile.TemporaryDirectory(prefix='clashboard-optimization-tests-') as temp:
     temp = Path(temp)
-    for name, source, extra in [('data', code, []), ('boost', boost_code, ['clash_widgets/PlayerAccount.swift'])]:
+    for name, source, extra in [('data', code, ['clash_widgets/GameCatalog.swift', 'clash_widgets/GameFiles.swift']), ('boost', boost_code, ['clash_widgets/PlayerAccount.swift'])]:
         main = temp / 'main.swift'
         main.write_text(source)
         exe = temp / name

@@ -130,7 +130,7 @@ struct AssetsCatalogView: View {
             var displayToId: [String: Int] = [:]
             var slugToEntry: [String: (display: String, id: Int?)] = [:]
 
-            if let url = Bundle.main.url(forResource: "json/mapping", withExtension: "json") {
+            if let url = GameFiles.current.json?.appendingPathComponent("mapping.json") {
                 if let data = try? Data(contentsOf: url), let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                     for (k, v) in dict {
                         if let id = Int(k), let disp = v as? String {
@@ -140,7 +140,7 @@ struct AssetsCatalogView: View {
                 }
             }
 
-            if let mapsURL = Bundle.main.url(forResource: "json/json_maps", withExtension: nil) {
+            if let mapsURL = GameFiles.current.json?.appendingPathComponent("json_maps") {
                 let fm = FileManager.default
                 if let enumerator = fm.enumerator(at: mapsURL, includingPropertiesForKeys: nil) {
                     for case let fileURL as URL in enumerator {
@@ -163,7 +163,7 @@ struct AssetsCatalogView: View {
             }
 
             var assetOverrides: [String: String] = [:]
-            if let url = Bundle.main.url(forResource: "asset_map", withExtension: "json", subdirectory: "json")
+            if let url = GameFiles.current.json?.appendingPathComponent("asset_map.json")
                 ?? Bundle.main.url(forResource: "asset_map", withExtension: "json") {
                 if let data = try? Data(contentsOf: url), let dict = try? JSONDecoder().decode([String: String].self, from: data) {
                     assetOverrides = dict
@@ -244,7 +244,7 @@ struct AssetsCatalogView: View {
                 if Self.imageExistsInBundle(named: slug) {
                     var recorded = false
                     for folder in detectedFolders {
-                        if UIImage(named: "\(folder)/\(slug)") != nil {
+                        if GameFiles.uiImage(named: "\(folder)/\(slug)") != nil {
                             slugToFolders[slug.lowercased(), default: []].insert(folder.lowercased())
                             recorded = true
                             break
@@ -253,7 +253,7 @@ struct AssetsCatalogView: View {
 
                     if !recorded {
                         for ex in excludedFoldersSet {
-                            if UIImage(named: "\(ex)/\(slug)") != nil {
+                            if GameFiles.uiImage(named: "\(ex)/\(slug)") != nil {
                                 slugToFolders[slug.lowercased(), default: []].insert(ex)
                                 recorded = true
                                 break
@@ -271,7 +271,7 @@ struct AssetsCatalogView: View {
 
             var byMappingRecords: [AssetRecord] = []
 
-            if let url = Bundle.main.url(forResource: "json/mapping", withExtension: "json") {
+            if let url = GameFiles.current.json?.appendingPathComponent("mapping.json") {
                 if let data = try? Data(contentsOf: url), let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                     let sortedKeys = dict.keys.compactMap { Int($0) }.sorted()
 
@@ -293,11 +293,11 @@ struct AssetsCatalogView: View {
                         for folder in assetSubfolders {
                             let lower = folder.lowercased()
                             if excludedFolders.contains(lower) { continue }
-                            if UIImage(named: "\(folder)/\(slug)") != nil { return folder.lowercased() }
+                            if GameFiles.uiImage(named: "\(folder)/\(slug)") != nil { return folder.lowercased() }
                         }
 
                         for ex in excludedFolders {
-                            if UIImage(named: "\(ex)/\(slug)") != nil { return ex }
+                            if GameFiles.uiImage(named: "\(ex)/\(slug)") != nil { return ex }
                         }
 
                         let fm = FileManager.default
@@ -328,7 +328,7 @@ struct AssetsCatalogView: View {
                         for folder in assetSubfolders {
                             let lowerF = folder.lowercased()
                             if excludedFolders.contains(lowerF) { continue }
-                            if UIImage(named: "\(folder)/\(s)") != nil { return true }
+                            if GameFiles.uiImage(named: "\(folder)/\(s)") != nil { return true }
                         }
                         return false
                     }
@@ -344,7 +344,7 @@ struct AssetsCatalogView: View {
                             if let url = slugToImagesetURLLocal[mappingSlug], url.deletingLastPathComponent().lastPathComponent.lowercased() == "crafted_defenses" {
                                 chosenSlug = mappingSlug
                             }
-                            if chosenSlug == nil, UIImage(named: "crafted_defenses/\(mappingSlug)") != nil {
+                            if chosenSlug == nil, GameFiles.uiImage(named: "crafted_defenses/\(mappingSlug)") != nil {
                                 chosenSlug = mappingSlug
                             }
                             if chosenSlug == nil {
@@ -430,7 +430,7 @@ struct AssetsCatalogView: View {
         for folder in assetSubfolders {
             let lower = folder.lowercased()
             if excluded.contains(lower) { continue }
-            if let img = UIImage(named: "\(folder)/\(slug)") { return img }
+            if let img = GameFiles.uiImage(named: "\(folder)/\(slug)") { return img }
         }
 
         if let imagesetURL = slugToImagesetURL[lowerSlug] {
@@ -447,10 +447,10 @@ struct AssetsCatalogView: View {
             }
         }
 
-        if let plain = UIImage(named: slug) {
+        if let plain = GameFiles.uiImage(named: slug) {
             var foundExcluded = false
             for ex in excluded {
-                if UIImage(named: "\(ex)/\(slug)") != nil {
+                if GameFiles.uiImage(named: "\(ex)/\(slug)") != nil {
                     foundExcluded = true
                     break
                 }
@@ -491,8 +491,8 @@ struct AssetsCatalogView: View {
 
     private static func imageExistsInBundle(named name: String) -> Bool {
         #if canImport(UIKit)
-        if UIImage(named: name) != nil { return true }
-        if UIImage(named: "buildings_home/\(name)") != nil { return true }
+        if GameFiles.uiImage(named: name) != nil { return true }
+        if GameFiles.uiImage(named: "buildings_home/\(name)") != nil { return true }
 
         let fm = FileManager.default
         let candidateRoots: [URL?] = [Bundle.main.resourceURL, URL(fileURLWithPath: "./clash_widgets/Assets.xcassets", isDirectory: true), URL(fileURLWithPath: "./ClashDashWidget/Assets.xcassets", isDirectory: true)]
@@ -556,43 +556,11 @@ struct MasterListDebugView: View {
         var id: String { rawValue }
     }
 
-    private struct MasterListFile: Decodable {
-        let village: String
-        let sections: [String: [String: MasterListSubcategoryEntries]]
-    }
-
-    private struct MasterListSubcategoryEntries: Decodable {
-        let entries: [MasterListEntry]
-
-        init(from decoder: Decoder) throws {
-            if let map = try? [String: String](from: decoder) {
-                self.entries = map.map { key, value in
-                    MasterListEntry(key: key, id: Int(key), name: value)
-                }
-                return
-            }
-
-            if let legacy = try? [LegacyEntry](from: decoder) {
-                self.entries = legacy.map {
-                    MasterListEntry(key: $0.key, id: $0.id ?? Int($0.key), name: $0.name)
-                }
-                return
-            }
-
-            self.entries = []
-        }
-
-        private struct LegacyEntry: Decodable {
-            let key: String
-            let id: Int?
-            let name: String
-        }
-    }
-
     private struct MasterListEntry: Hashable {
         let key: String
         let id: Int?
         let name: String
+        var asset: String? = nil
     }
 
     private struct LevelDetail: Identifiable {
@@ -630,8 +598,7 @@ struct MasterListDebugView: View {
 
     @State private var selectedTab: Tab = .home
     @State private var scopeMode: ScopeMode = .all
-    @State private var homeList: MasterListFile?
-    @State private var builderList: MasterListFile?
+    @State private var catalog: GameSections?
     @State private var loadError: String?
     @State private var assetLookupByFolder: [String: [String: String]] = [:]
     @State private var assetOverrides: [String: String] = [:]
@@ -686,8 +653,8 @@ struct MasterListDebugView: View {
             }
             .navigationTitle("Master List")
             .onAppear {
-                if homeList == nil || builderList == nil {
-                    loadMasterLists()
+                if catalog == nil {
+                    loadCatalog()
                 }
                 if guardianCharacterIDByGuardianID.isEmpty {
                     loadGuardianCharacterBridgeMap()
@@ -1084,17 +1051,37 @@ struct MasterListDebugView: View {
     }
 
     private func groupsForSelectedTab() -> [GroupedEntries] {
-        let list = (selectedTab == .home ? homeList : builderList)
-        guard let list else { return [] }
+        guard let catalog else { return [] }
+        let sections = selectedTab == .home ? catalog.sections : catalog.builderBase
+        var grouped: [String: [String: [MasterListEntry]]] = [:]
+        for section in sections {
+            for group in section.groups {
+                for item in group.items {
+                    let category = item.category ?? group.category ?? group.id
+                    let image = item.image ?? item.imagePattern?.replacingOccurrences(of: "{level}", with: "1")
+                    let asset = image.map { "\(group.assetFolder)/\($0)" }
+                    grouped[section.domain, default: [:]][category, default: []]
+                        .append(MasterListEntry(key: String(item.id), id: item.id, name: item.name, asset: asset))
+                }
+            }
+        }
+        if selectedTab == .builder {
+            grouped["buildings", default: [:]]["other", default: []].append(contentsOf:
+                catalog.builderBaseExtras.map { MasterListEntry(key: $0.key, id: nil, name: $0.value) })
+        } else if let buildings = ProgressCatalog.sections.first(where: { $0.id == "buildings" }) {
+            for item in buildings.groups.flatMap(\.items) where ProgressCatalog.superchargeDefinition(for: item) != nil {
+                let key = item.image ?? item.name.slugifiedAssetName
+                grouped["buildings", default: [:]]["supercharges", default: []]
+                    .append(MasterListEntry(key: key, id: nil, name: "\(item.name) Supercharge"))
+            }
+        }
 
         var output: [GroupedEntries] = []
-        for (domain, subgroups) in list.sections {
-            for (subcategory, wrappedEntries) in subgroups {
-                let flattened = wrappedEntries.entries
+        for (domain, subgroups) in grouped {
+            for (subcategory, entries) in subgroups {
+                let flattened = entries
                     .sorted(by: { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending })
-                    .map { entry in
-                        FlattenedEntry(domain: domain, subcategory: subcategory, entry: entry)
-                    }
+                    .map { FlattenedEntry(domain: domain, subcategory: subcategory, entry: $0) }
                     .filter { shouldShowEntry($0) }
                 output.append(GroupedEntries(domain: domain, subcategory: subcategory, entries: flattened))
             }
@@ -1116,33 +1103,22 @@ struct MasterListDebugView: View {
             .joined(separator: " ")
     }
 
-    private func loadMasterLists() {
-        let decoder = JSONDecoder()
-
-        func loadFile(named fileName: String) -> MasterListFile? {
-            let folders = DataService.candidateFolderURLs(named: "master_lists")
-            for folder in folders {
-                let url = folder.appendingPathComponent(fileName)
-                if let data = try? Data(contentsOf: url), let parsed = try? decoder.decode(MasterListFile.self, from: data) {
-                    return parsed
-                }
-            }
-            return nil
+    private func loadCatalog() {
+        guard let file = GameSections.current else {
+            loadError = "Could not load the upgrade catalog."
+            return
         }
-
-        if let home = loadFile(named: "home_village_master_upgrades.json"),
-           let builder = loadFile(named: "builder_base_master_upgrades.json") {
-            homeList = home
-            builderList = builder
-            loadError = nil
-            loadMiniLevelMap()
-            loadProfileSnapshot()
-        } else {
-            loadError = "Could not locate one or both files in json/master_lists."
-        }
+        catalog = file
+        loadError = nil
+        loadMiniLevelMap()
+        loadProfileSnapshot()
     }
 
     private func shouldShowEntry(_ flattened: FlattenedEntry) -> Bool {
+        if flattened.subcategory == "seasonal_defense",
+           let id = flattened.entry.id,
+           !(ProgressCatalog.sections.first { $0.id == "crafted_defenses" }?.groups
+                .flatMap(\.items).contains { $0.id == id } ?? false) { return false }
         guard scopeMode == .remaining else { return true }
 
         if let cached = cachedRemainingVisibility[flattened.id] {
@@ -1440,49 +1416,25 @@ struct MasterListDebugView: View {
 
         let folders = DataService.candidateFolderURLs(named: "json_maps")
 
-        var archetypeDisplayByInternal: [String: String] = [:]
-        var archetypeIDByInternal: [String: Int] = [:]
         var moduleArchetypeByID: [Int: String] = [:]
         var modulesByArchetypeID: [Int: [SeasonalModuleInfo]] = [:]
-
+        var names: [Int: String] = [:]
         for folder in folders {
-            let archetypesURL = folder.appendingPathComponent("seasonal_defense_archetypes_json_map.json")
-            if let data = try? Data(contentsOf: archetypesURL),
-               let raw = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: [String: Any]] {
-                for value in raw.values {
-                    guard let internalName = value["internalName"] as? String,
-                          let displayName = value["displayName"] as? String,
-                          let archetypeID = intValue(value["id"]) else { continue }
-                    archetypeDisplayByInternal[internalName] = displayName
-                    archetypeIDByInternal[internalName] = archetypeID
-                }
+            let url = folder.appendingPathComponent("seasonal_defense_modules_json_map.json")
+            guard let data = try? Data(contentsOf: url),
+                  let raw = try? JSONSerialization.jsonObject(with: data) as? [String: [String: Any]] else { continue }
+            for entry in raw.values {
+                if let id = intValue(entry["id"]), let name = entry["displayName"] as? String { names[id] = name }
             }
-
-            let modulesURL = folder.appendingPathComponent("seasonal_defense_modules_json_map.json")
-            if let data = try? Data(contentsOf: modulesURL),
-               let raw = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: [String: Any]] {
-                for value in raw.values {
-                    guard let id = intValue(value["id"]),
-                          let internalName = value["internalName"] as? String else { continue }
-
-                    let archetypeInternal = internalName
-                        .replacingOccurrences(of: "HPModule", with: "")
-                        .replacingOccurrences(of: "AttackModule", with: "")
-                        .replacingOccurrences(of: "EffectModule", with: "")
-
-                    if let display = archetypeDisplayByInternal[archetypeInternal] {
-                        moduleArchetypeByID[id] = display
-                    }
-
-                    if let archetypeID = archetypeIDByInternal[archetypeInternal],
-                       let moduleDisplay = value["displayName"] as? String {
-                        let info = SeasonalModuleInfo(id: id, displayName: moduleDisplay, archetypeId: archetypeID)
-                        modulesByArchetypeID[archetypeID, default: []].append(info)
-                    }
-                }
+            break
+        }
+        for item in GameSections.seasons.flatMap(\.items) {
+            for id in item.moduleIds ?? [] {
+                moduleArchetypeByID[id] = item.name
+                let info = SeasonalModuleInfo(id: id, displayName: names[id] ?? String(id), archetypeId: item.id)
+                modulesByArchetypeID[item.id, default: []].append(info)
             }
         }
-
         seasonalModuleArchetypeByID = moduleArchetypeByID
         seasonalModulesByArchetypeID = modulesByArchetypeID
     }
@@ -1509,7 +1461,7 @@ struct MasterListDebugView: View {
     }
 
     private func loadAssetOverrides() {
-        if let url = Bundle.main.url(forResource: "asset_map", withExtension: "json", subdirectory: "json")
+        if let url = GameFiles.current.json?.appendingPathComponent("asset_map.json")
             ?? Bundle.main.url(forResource: "asset_map", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let decoded = try? JSONDecoder().decode([String: String].self, from: data) {
@@ -1577,11 +1529,12 @@ struct MasterListDebugView: View {
 
     #if canImport(UIKit)
     private func imageForEntry(_ entry: MasterListEntry, village: Tab) -> UIImage? {
+        if let asset = entry.asset, let image = GameFiles.uiImage(named: asset) { return image }
         let candidates = candidateAssetNames(for: entry)
 
         if village == .builder {
             for candidate in candidates {
-                if let image = UIImage(named: "builder_base/\(candidate)") ?? UIImage(named: candidate) {
+                if let image = GameFiles.uiImage(named: "builder_base/\(candidate)") ?? GameFiles.uiImage(named: candidate) {
                     return image
                 }
             }
@@ -1589,7 +1542,7 @@ struct MasterListDebugView: View {
             for candidate in candidates {
                 let slug = sanitize(candidate)
                 if let assetName = assetLookupByFolder["builder_base"]?[slug],
-                   let image = UIImage(named: "builder_base/\(assetName)") ?? UIImage(named: assetName) {
+                   let image = GameFiles.uiImage(named: "builder_base/\(assetName)") ?? GameFiles.uiImage(named: assetName) {
                     return image
                 }
             }
@@ -1602,12 +1555,12 @@ struct MasterListDebugView: View {
 
         for folder in preferredHomeFolders {
             for candidate in candidates {
-                if let image = UIImage(named: "\(folder)/\(candidate)") {
+                if let image = GameFiles.uiImage(named: "\(folder)/\(candidate)") {
                     return image
                 }
                 let slug = sanitize(candidate)
                 if let assetName = assetLookupByFolder[folder]?[slug],
-                   let image = UIImage(named: "\(folder)/\(assetName)") {
+                   let image = GameFiles.uiImage(named: "\(folder)/\(assetName)") {
                     return image
                 }
             }
@@ -1615,19 +1568,19 @@ struct MasterListDebugView: View {
 
         for (folder, folderLookup) in assetLookupByFolder where folder != "builder_base" {
             for candidate in candidates {
-                if let image = UIImage(named: "\(folder)/\(candidate)") {
+                if let image = GameFiles.uiImage(named: "\(folder)/\(candidate)") {
                     return image
                 }
                 let slug = sanitize(candidate)
-                if let assetName = folderLookup[slug], let image = UIImage(named: "\(folder)/\(assetName)") {
+                if let assetName = folderLookup[slug], let image = GameFiles.uiImage(named: "\(folder)/\(assetName)") {
                     return image
                 }
             }
         }
 
         for candidate in candidates {
-            if UIImage(named: "builder_base/\(candidate)") != nil { continue }
-            if let image = UIImage(named: candidate) {
+            if GameFiles.uiImage(named: "builder_base/\(candidate)") != nil { continue }
+            if let image = GameFiles.uiImage(named: candidate) {
                 return image
             }
         }
@@ -1665,7 +1618,7 @@ struct MasterListDebugView: View {
     @ViewBuilder
     private func resourceIconView(named name: String) -> some View {
         #if canImport(UIKit)
-        if let image = UIImage(named: "resources/\(name)") ?? UIImage(named: name) {
+        if let image = GameFiles.uiImage(named: "resources/\(name)") ?? GameFiles.uiImage(named: name) {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFit()
@@ -1866,11 +1819,11 @@ struct ProgressOverviewView: View {
 
     private func resourceImage(_ name: String) -> Image {
         #if canImport(UIKit)
-        if let image = UIImage(named: name) ?? UIImage(named: "resources/\(name)") {
+        if let image = GameFiles.uiImage(named: name) ?? GameFiles.uiImage(named: "resources/\(name)") {
             return Image(uiImage: image)
         }
         if let last = name.split(separator: "/").last.map(String.init),
-           let image = UIImage(named: last) ?? UIImage(named: "resources/\(last)") {
+           let image = GameFiles.uiImage(named: last) ?? GameFiles.uiImage(named: "resources/\(last)") {
             return Image(uiImage: image)
         }
         return Image(systemName: "questionmark.square")
@@ -2092,7 +2045,7 @@ private struct TownHallPaletteRow: View {
             "town_hall/\(padded)"
         ]
         for name in candidates {
-            if let image = UIImage(named: name) {
+            if let image = GameFiles.uiImage(named: name) {
                 return image
             }
         }

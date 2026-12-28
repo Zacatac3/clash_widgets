@@ -88,14 +88,13 @@ The proposed `fixtures/` relocation needs an Xcode-reference adjustment for `mis
 | `clash_widgets/json/parsed_json_files/` | Upgrade costs, times, levels, counts, unlocks, helpers, seasonal defenses, and supercharges. Keep generated names/paths. |
 | `clash_widgets/json/json_maps/` | Runtime naming plus parser-maintained display-name metadata and debug lookups. Keep filenames and curated names. |
 | `mapping.json`, `asset_map.json` | ID/name and name/image resolution in multiple consumers. |
-| `equipment_data.json`, `heroes_config.json`, `ore_costs.csv` | Equipment/hero definitions, ordering, icons, and costs. |
+| `progress_sections.json`, `heroes_config.json`, `ore_costs.json` | Curated village and equipment definitions, derived hero metadata and ore costs. |
 | `progress_sections.json` | Progress catalog configuration. |
 | `game_constants.json` | Maximum Town Hall, wall counts, and other game-dependent rules. |
 | `gradient_config.json` | Profile Town Hall gradient configuration. |
-| `json/master_lists/home_village_master_upgrades.json` and `builder_base_master_upgrades.json` | Read by the Master List debug view. Debug-only does not mean unused. |
 | `data_extraction/clash_csv_to_json.py` and current `extraxted_data/*.csv` | Active development pipeline produces parsed data/maps using explicit paths. Not needed at runtime. |
 | `data_extraction/process_logic.sh` | Documented extraction step; expects `logic/` and writes `processed_csvs/` relative to the working directory, with external `sce`. |
-| `documentation/UPDATE_GUIDE.md`, master-list README, root README and update procedure | Maintenance documentation; useful but need not be bundled. Keep relative links valid if relocated. |
+| `documentation/UPDATE_GUIDE.md`, root README and update procedure | Maintenance documentation; useful but need not be bundled. Keep relative links valid if relocated. |
 | `.vscode/settings.json`, `buildServer.json` | Local editor/build-server setup. Not app resources. `buildServer.json` contains machine-specific absolute paths. |
 
 The `json` directory is an Xcode **folder reference**. Everything in it is copied into the app, including backups and Markdown documents. A directory being bundled does not prove that the application reads it.
@@ -114,8 +113,6 @@ The `json` directory is an Xcode **folder reference**. Everything in it is copie
 | `clash_widgets/ClashDashWidgetExtension.entitlements` | Identical to the root version; build settings select the root version. | Redundant copy; preserve root active file. |
 | `clash_widgets/json/json_backup/` | Included in built app, no direct loader references to this backup folder found. About 1.2 MB. 7 files match current files; 18 differ or are unique. | Move to `archive/game-data/`, outside bundled resources. Preserve historical versions. |
 | `clash_widgets/json/ingameunits.json` | Included in built app, no references to its name found in Swift/scripts. | Archive/remove candidate. |
-| `clash_widgets/json/master_lists/profile_upgrade_state_template.json` | README describes a future planner template; no runtime reader found. Included in bundle. | Keep as a design template outside runtime resources. |
-| `clash_widgets/upgrade_info/master_lists/home_village_master_upgrades.json` | Zero-byte file, outside the active bundled json folder. | Remove empty legacy remnant later. |
 | `misc_files/clan_stats.json` | Explicit Xcode resource, present in built app, but no bundle reader for this sample found in Swift. Clan caching uses similarly named UserDefaults keys, not this file. | Unused-resource candidate; remove build reference before moving/removing. |
 | Remaining `misc_files/*` | Sample JSON, RTF experiments, notes, and plugin XML; no runtime references found. `features.txt` is discussed separately below. | Organize as fixtures and notes, preserve useful examples. |
 | `json_files/*` | Sample player exports and mapped-building CSV, no runtime or current parser references found. | Move to player fixtures/research data. |
@@ -134,7 +131,6 @@ Do not classify assets as unused using filename search alone: many names are der
 1. **Changelog input is not bundled.** `HelpAndWhatsNewView.loadChangelog()` requests root-bundle `changelog.txt`. The root file is not in the Resources phase and was absent from the built bundle inspected. The view falls back to “Changelog not available.” Preserve the text and fix resource membership; it is not an unused-file candidate.
 2. **Features text is not bundled.** `DataService+Parsing.swift` has a loader for root-bundle `features.txt`, while the repository file lives at `misc_files/features.txt` without a resource entry. The loader has hardcoded fallback content. Separately, the visible help flow calls `defaultWhatsNewSections()`; establish the desired source of truth before assuming this file drives current UI.
 3. **UI test source is not wired.** `clash_widgetsUITests/OnboardingUITests.swift` exists, but the project has only app and widget targets, and the app scheme's TestAction lists no testables. Keep the test as intended coverage; create/wire a UI test target later.
-4. **Old `upgrade_info` metadata remains.** Master-list `sourceFiles` metadata and the future profile-state template still mention `upgrade_info/...` paths. Actual debug loaders use `json/master_lists`. Update metadata/docs rather than moving working game data to those old paths.
 5. **Placeholder comments are stale.** They say ads/equipment live in ContentView.swift; the active implementations are already in dedicated feature files.
 6. **The gitignore is empty.** Add rules for Finder metadata, Python caches/environments, build outputs, Xcode user state, and generated reports. Keep shared schemes and Package.resolved tracked. Ignore rules do not untrack existing files.
 7. **Project navigator duplicates exist.** Two Products.storekit references point at the same file. Consolidate references without removing the scheme's configuration file.

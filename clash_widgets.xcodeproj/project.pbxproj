@@ -32,10 +32,16 @@
 		A9C1D2E3F4A5000000000010 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C1D2E3F4A5000000000011 /* DashboardView.swift */; };
 		A9C1D2E3F4A5000000000012 /* BoostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C1D2E3F4A5000000000013 /* BoostView.swift */; };
 		AA191100000000000000000B /* UpgradePresentationCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000001 /* UpgradePresentationCatalog.swift */; };
+		BB191300000000000000000B /* GameCatalogSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1913000000000000000001 /* GameCatalogSync.swift */; };
+		BB191200000000000000000B /* GameCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1912000000000000000001 /* GameCatalog.swift */; };
+		BB191100000000000000000B /* GameFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1911000000000000000001 /* GameFiles.swift */; };
 		AA191100000000000000000C /* UpgradePresentationCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000001 /* UpgradePresentationCatalog.swift */; };
+		BB191200000000000000000C /* GameCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1912000000000000000001 /* GameCatalog.swift */; };
+		BB191100000000000000000C /* GameFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1911000000000000000001 /* GameFiles.swift */; };
 		AA191100000000000000000D /* clash_widgets/json/progress_sections.json in Resources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000002 /* clash_widgets/json/progress_sections.json */; };
 		AA191100000000000000000E /* clash_widgets/json/mapping.json in Resources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000003 /* clash_widgets/json/mapping.json */; };
 		AA191100000000000000000F /* clash_widgets/json/asset_map.json in Resources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000004 /* clash_widgets/json/asset_map.json */; };
+		AA291100000000000000000F /* clash_widgets/json/game_manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = AA2911000000000000000004 /* clash_widgets/json/game_manifest.json */; };
 		AAF06AC00000000000000001 /* MultiAccountUpgrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF06AC00000000000000003 /* MultiAccountUpgrades.swift */; };
 		AAF06AC00000000000000002 /* MultiAccountUpgrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF06AC00000000000000003 /* MultiAccountUpgrades.swift */; };
 		ABCDEF020000000000000001 /* RemoteContentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCDEF010000000000000001 /* RemoteContentModels.swift */; };
@@ -131,9 +137,13 @@
 		A9C1D2E3F4A5000000000011 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		A9C1D2E3F4A5000000000013 /* BoostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoostView.swift; sourceTree = "<group>"; };
 		AA1911000000000000000001 /* UpgradePresentationCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradePresentationCatalog.swift; sourceTree = "<group>"; };
+		BB1913000000000000000001 /* GameCatalogSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCatalogSync.swift; sourceTree = "<group>"; };
+		BB1912000000000000000001 /* GameCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCatalog.swift; sourceTree = "<group>"; };
+		BB1911000000000000000001 /* GameFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFiles.swift; sourceTree = "<group>"; };
 		AA1911000000000000000002 /* clash_widgets/json/progress_sections.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = clash_widgets/json/progress_sections.json; sourceTree = SOURCE_ROOT; };
 		AA1911000000000000000003 /* clash_widgets/json/mapping.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = clash_widgets/json/mapping.json; sourceTree = SOURCE_ROOT; };
 		AA1911000000000000000004 /* clash_widgets/json/asset_map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = clash_widgets/json/asset_map.json; sourceTree = SOURCE_ROOT; };
+		AA2911000000000000000004 /* clash_widgets/json/game_manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = clash_widgets/json/game_manifest.json; sourceTree = SOURCE_ROOT; };
 		AAF06AC00000000000000003 /* MultiAccountUpgrades.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiAccountUpgrades.swift; sourceTree = "<group>"; };
 		ABCDEF010000000000000001 /* RemoteContentModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContentModels.swift; sourceTree = "<group>"; };
 		ABCDEF010000000000000002 /* RemoteContentService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteContentService.swift; sourceTree = "<group>"; };
@@ -235,9 +245,13 @@
 				C1D2E3132F10AE5A00FAE5F1 /* PlayerAccount.swift */,
 				AAF06AC00000000000000003 /* MultiAccountUpgrades.swift */,
 				AA1911000000000000000001 /* UpgradePresentationCatalog.swift */,
+				BB1913000000000000000001 /* GameCatalogSync.swift */,
+				BB1912000000000000000001 /* GameCatalog.swift */,
+				BB1911000000000000000001 /* GameFiles.swift */,
 				AA1911000000000000000002 /* clash_widgets/json/progress_sections.json */,
 				AA1911000000000000000003 /* clash_widgets/json/mapping.json */,
 				AA1911000000000000000004 /* clash_widgets/json/asset_map.json */,
+				AA2911000000000000000004 /* clash_widgets/json/game_manifest.json */,
 				C1D2E3012F10AAAA00FAE5F1 /* PersistentStore.swift */,
 				A1B2C3062F0F3B4E00FAE5F1 /* SecurityHelper.swift */,
 				A1B2C3072F0F3B4E00FAE5F1 /* clash_widgetsApp.swift */,
@@ -415,6 +429,7 @@
 				AA191100000000000000000D /* clash_widgets/json/progress_sections.json in Resources */,
 				AA191100000000000000000E /* clash_widgets/json/mapping.json in Resources */,
 				AA191100000000000000000F /* clash_widgets/json/asset_map.json in Resources */,
+				AA291100000000000000000F /* clash_widgets/json/game_manifest.json in Resources */,
 				B2C3E5052F0F5C9600FAE5F1 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -482,6 +497,9 @@
 				C1D2E3152F10AE5A00FAE5F1 /* PlayerAccount.swift in Sources */,
 				AAF06AC00000000000000001 /* MultiAccountUpgrades.swift in Sources */,
 				AA191100000000000000000B /* UpgradePresentationCatalog.swift in Sources */,
+				BB191300000000000000000B /* GameCatalogSync.swift in Sources */,
+				BB191200000000000000000B /* GameCatalog.swift in Sources */,
+				BB191100000000000000000B /* GameFiles.swift in Sources */,
 				C1D2E3112F10AAAA00FAE5F1 /* PersistentStore.swift in Sources */,
 				A1B2C4062F0F3B4E00FAE5F1 /* SecurityHelper.swift in Sources */,
 				A1B2C4072F0F3B4E00FAE5F1 /* clash_widgetsApp.swift in Sources */,
@@ -499,6 +517,8 @@
 				C1D2E3162F10AE5A00FAE5F1 /* PlayerAccount.swift in Sources */,
 				AAF06AC00000000000000002 /* MultiAccountUpgrades.swift in Sources */,
 				AA191100000000000000000C /* UpgradePresentationCatalog.swift in Sources */,
+				BB191200000000000000000C /* GameCatalog.swift in Sources */,
+				BB191100000000000000000C /* GameFiles.swift in Sources */,
 				C1D2E3122F10AAAA00FAE5F1 /* PersistentStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

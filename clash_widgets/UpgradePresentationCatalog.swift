@@ -4,30 +4,16 @@ import UIKit
 #endif
 
 /// One cached name/icon lookup for imported rows in the app and every widget.
-/// Progress owns curated Home Village names and full asset paths; mapping.json
-/// supplies entries outside Progress, including Builder Base.
+/// The curated catalog supplies both villages. Maps cover remaining import lookups.
 struct UpgradePresentationCatalog {
-    private struct File: Decodable {
-        struct Section: Decodable {
-            struct Group: Decodable {
-                struct Item: Decodable {
-                    let id: Int
-                    let name: String
-                    let image: String?
-                    let imagePattern: String?
-                }
-                let assetFolder: String
-                let items: [Item]
-            }
-            let groups: [Group]
+    private static let cache = GameCache<UpgradePresentationCatalog>()
+    static var shared: UpgradePresentationCatalog {
+        cache.value {
+            UpgradePresentationCatalog(progressData: catalogData("progress_sections"),
+                                       mappingData: catalogData("mapping"),
+                                       assetData: catalogData("asset_map"))
         }
-        let sections: [Section]
     }
-
-    static let shared = UpgradePresentationCatalog(
-        progressData: bundledData("progress_sections"),
-        mappingData: bundledData("mapping"),
-        assetData: bundledData("asset_map"))
 
     private(set) var namesByID: [Int: String] = [:]
     private var assetsByID: [Int: String] = [:]
@@ -43,8 +29,8 @@ struct UpgradePresentationCatalog {
         if let assetData, let assets = try? decoder.decode([String: String].self, from: assetData) {
             for (name, slug) in assets { slugsByName[Self.sanitize(name)] = slug }
         }
-        if let progressData, let file = try? decoder.decode(File.self, from: progressData) {
-            for group in file.sections.flatMap(\.groups) {
+        if let progressData, let file = try? GameSections.decode(progressData) {
+            for group in (file.sections + file.builderBase).flatMap(\.groups) {
                 for item in group.items {
                     namesByID[item.id] = item.name
                     if let image = item.image ?? item.imagePattern {
@@ -85,7 +71,7 @@ struct UpgradePresentationCatalog {
     #if canImport(UIKit)
     func iconName(for upgrade: BuildingUpgrade) -> String {
         let paths = iconCandidates(for: upgrade)
-        return paths.first { UIImage(named: $0) != nil } ?? paths[0]
+        return paths.first { GameFiles.uiImage(named: $0) != nil } ?? paths[0]
     }
     #endif
 
@@ -94,7 +80,9 @@ struct UpgradePresentationCatalog {
             .joined(separator: "_").trimmingCharacters(in: CharacterSet(charactersIn: "_")).lowercased()
     }
 
-    private static func bundledData(_ name: String) -> Data? {
+    private static func catalogData(_ name: String) -> Data? {
+        if let json = GameFiles.current.json,
+           let data = try? Data(contentsOf: json.appendingPathComponent(name + ".json")) { return data }
         for directory: String? in ["json", nil] {
             if let url = Bundle.main.url(forResource: name, withExtension: "json", subdirectory: directory),
                let data = try? Data(contentsOf: url) { return data }

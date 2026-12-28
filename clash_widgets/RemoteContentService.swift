@@ -24,6 +24,8 @@ final class RemoteContentService: ObservableObject {
     @Published private(set) var news: [RemoteNews] = [] {
         didSet { scheduleClockUpdate() }
     }
+    @Published private(set) var catalogError: String?
+    @Published private(set) var catalogVersion = GameFiles.current.version
     @Published private(set) var lastError: String?
     @Published private(set) var isRefreshing = false
     @Published private(set) var launchRefreshResolved = false
@@ -89,7 +91,8 @@ final class RemoteContentService: ObservableObject {
     private func scheduleClockUpdate() {
         clockUpdate?.cancel()
         clockUpdate = nil
-        guard let next = RemoteContentClockSchedule.nextUpdate(events: events, news: news, after: now) else { return }
+        let content = RemoteContentClockSchedule.nextUpdate(events: events, news: news, after: now)
+        guard let next = [content, GameSections.nextSeason(after: now)].compactMap({ $0 }).min() else { return }
         let delay = max(0.01, next.timeIntervalSinceNow)
         clockUpdate = Task { @MainActor [weak self] in
             do {
@@ -117,6 +120,11 @@ final class RemoteContentService: ObservableObject {
         guard environment != value else { return true }
         environment = value
         defaults.set(value.rawValue, forKey: "remoteContent.environment")
+        if GameFiles.bundled != nil {
+            UserDefaults(suiteName: GameFiles.group)?.set(value.rawValue, forKey: "remoteContent.environment")
+            activate(GameFiles.read(environment: value.rawValue))
+        }
+        catalogError = nil
         lastError = nil
         launchRefreshResolved = false
         now = Date()
@@ -145,17 +153,69 @@ final class RemoteContentService: ObservableObject {
         let successfulBuild = defaults.string(forKey: environment.cacheKey("successfulBuild"))
         let needsBuildRefresh = successfulBuild != currentBuild
         let coldLaunch = !launchAttemptedEnvironments.contains(environment)
-        guard RemoteContentRefreshPolicy.shouldRefresh(now: now, force: force, hasCache: hasCache,
+        let feedsDue = RemoteContentRefreshPolicy.shouldRefresh(now: now, force: force, hasCache: hasCache,
             lastSuccess: lastSuccess, lastAttempt: lastAttempt, currentBuild: currentBuild,
             successfulBuild: successfulBuild,
             attemptedBuild: defaults.string(forKey: environment.cacheKey("attemptedBuild")),
-            coldLaunch: coldLaunch) else { return }
+            coldLaunch: coldLaunch)
+        let checkedBuild = defaults.string(forKey: environment.cacheKey("catalogBuild"))
+        let catalogDue = GameFiles.bundled != nil && GameCatalogSync.due(now: now, force: force,
+            success: defaults.object(forKey: environment.cacheKey("catalogSuccess")) as? Date,
+            attempt: defaults.string(forKey: environment.cacheKey("catalogAttemptBuild")) == currentBuild
+                ? defaults.object(forKey: environment.cacheKey("catalogAttempt")) as? Date : nil,
+            sameBuild: checkedBuild == currentBuild)
+        guard feedsDue || catalogDue else { return }
         launchAttemptedEnvironments.insert(environment)
         isRefreshing = true
         eventsUpdatedInLastRefresh = false
+        defer { isRefreshing = false }
+        async let catalog: Void = refreshCatalog(if: catalogDue, baseURL: baseURL, build: currentBuild)
+        if feedsDue { await refreshFeeds(baseURL: baseURL, currentBuild: currentBuild, hasCache: hasCache,
+                                        needsBuildRefresh: needsBuildRefresh, downloadFullFeed: downloadFullFeed) }
+        await catalog
+    }
+
+    private func activate(_ files: GameFiles) {
+        guard files.revision != GameFiles.current.revision else { return }
+        GameFiles.select(files)
+        catalogVersion = files.version
+        now = Date()
+        NotificationCenter.default.post(name: .gameCatalogChanged, object: nil)
+    }
+
+    private func refreshCatalog(if due: Bool, baseURL: URL, build: String) async {
+        guard due, let container = GameFiles.container, let json = GameFiles.bundleJSON,
+              let baseline = GameFiles.bundled else { return }
+        defaults.set(now, forKey: environment.cacheKey("catalogAttempt"))
+        defaults.set(build, forKey: environment.cacheKey("catalogAttemptBuild"))
+        do {
+            let bytes = try await fetch(baseURL.appendingPathComponent("game_manifest.json"), bypassServerCache: true)
+            let manifest = try decoder.decode(GameManifest.self, from: bytes)
+            let installer = GameCatalogSync(folder: container.appendingPathComponent(environment.rawValue),
+                                            bundledJSON: json, baseline: baseline)
+            let snapshot = try await installer.install(manifest, over: GameFiles.current) { [session] path, hash in
+                let url = baseURL.appendingPathComponent("game").appendingPathComponent(path)
+                    .appending(queryItems: [URLQueryItem(name: "v", value: hash)])
+                let (file, response) = try await session.download(for: URLRequest(url: url, timeoutInterval: 30))
+                defer { try? FileManager.default.removeItem(at: file) }
+                guard (response as? HTTPURLResponse)?.statusCode == 200,
+                      let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= 16_000_000
+                else { throw RemoteContentError.httpStatus }
+                return try Data(contentsOf: file)
+            }
+            activate(snapshot)
+            defaults.set(Date(), forKey: environment.cacheKey("catalogSuccess"))
+            defaults.set(build, forKey: environment.cacheKey("catalogBuild"))
+            catalogError = nil
+        } catch {
+            catalogError = "Game data refresh failed. Keeping version \(catalogVersion). \(error)"
+        }
+    }
+
+    private func refreshFeeds(baseURL: URL, currentBuild: String, hasCache: Bool,
+                              needsBuildRefresh: Bool, downloadFullFeed: Bool) async {
         defaults.set(now, forKey: environment.cacheKey("lastAttempt"))
         defaults.set(currentBuild, forKey: environment.cacheKey("attemptedBuild"))
-        defer { isRefreshing = false }
         do {
             let bypassServerCache = true
             async let eventData = fetch(baseURL.appendingPathComponent("latest_event.json"), bypassServerCache: bypassServerCache)

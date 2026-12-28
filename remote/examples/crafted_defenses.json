@@ -1,0 +1,11 @@
+{
+  "id": "capital_example",
+  "title": "Crafted Defenses",
+  "assetFolder": "crafted_defenses",
+  "startsAt": "2026-12-31T08:00:00Z",
+  "items": [
+    { "id": 103000014, "name": "Rocket Artillery", "image": "rocket_artillery" },
+    { "id": 103000015, "name": "Minion Hive", "image": "minion_hive" },
+    { "id": 103000016, "name": "Goblin Thrower", "image": "goblin_thrower" }
+  ]
+}

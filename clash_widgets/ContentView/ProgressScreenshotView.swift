@@ -4,6 +4,7 @@ import CoreImage
 import UniformTypeIdentifiers
 
 struct ProgressExportPreviewView: View {
+    @EnvironmentObject private var dataService: DataService
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage("progressScreenshotBackground") private var selectedBackground = "Classic"
@@ -37,7 +38,7 @@ struct ProgressExportPreviewView: View {
         let size = format.size
         let request = BackgroundRequest(name: selectedBackground,
                                         width: Int(size.width), height: Int(size.height))
-        let foregroundRequest = PreviewRequest(format: format, contentRevision: contentRevision,
+        let foregroundRequest = PreviewRequest(format: format, contentRevision: contentRevision, catalog: dataService.catalogRevision,
                                                townHall: townHall, equipment: cachedEquipment.map { "\($0.name):\($0.level)" },
                                                hasBackground: !selectedBackground.isEmpty,
                                                scheme: canvasScheme == .dark ? "dark" : "light",
@@ -408,17 +409,17 @@ struct ProgressExportPreviewView: View {
     private func tile(_ entry: Entry, size: CGFloat) -> some View {
         let fill: Color = {
             if entry.level == 0 {
+                if case .equipment(.legendary) = entry.kind { return Color.yellow.opacity(0.28) }
                 return selectedBackground.isEmpty ? Color.primary.opacity(0.055) : Color.black.opacity(0.42)
             }
             switch entry.kind {
             case .unit: return selectedBackground.isEmpty ? Color.primary.opacity(0.055) : Color.black.opacity(0.42)
-            case .common: return Color(red: 0.47, green: 0.77, blue: 0.96).opacity(0.43)
-            case .epic: return Color(red: 0.96, green: 0.53, blue: 0.75).opacity(0.43)
+            case .equipment(let rarity): return rarity.tint.opacity(0.43)
             }
         }()
         let shape = RoundedRectangle(cornerRadius: max(8, size * 0.17))
         return ZStack(alignment: .bottomLeading) {
-            Image(entry.assetName)
+            GameFiles.image(entry.assetName)
                 .resizable()
                 .scaledToFit()
                 .padding(2)
@@ -457,7 +458,7 @@ struct ProgressExportPreviewView: View {
             && townHall == ProgressCatalog.maximumTownHallLevel
         return ZStack {
             shape.fill(selectedBackground.isEmpty ? Color.accentColor.opacity(0.12) : Color.black.opacity(0.5))
-            Image("town_hall/th\(max(1, min(townHall, max(1, ProgressCatalog.maximumTownHallLevel))))")
+            GameFiles.image("town_hall/th\(max(1, min(townHall, max(1, ProgressCatalog.maximumTownHallLevel))))")
                 .resizable()
                 .scaledToFit()
                 .padding(7)
@@ -525,14 +526,14 @@ struct ProgressExportPreviewView: View {
             return items.map { item in
                 let level = cached[item.name.lowercased()] ?? 0
                 return Entry(name: item.name, assetName: item.assetName, level: level,
-                             townHallMax: 0, overallMax: item.rarity.maxLevel,
-                             kind: item.rarity == .epic ? .epic : .common)
+                             townHallMax: 0, overallMax: item.maxLevel,
+                             kind: .equipment(item.rarity))
             }
         }
     }
 
     private struct Entry {
-        enum Kind { case unit, common, epic }
+        enum Kind { case unit, equipment(EquipmentRarity) }
         let name: String
         let assetName: String
         let level: Int
@@ -544,6 +545,7 @@ struct ProgressExportPreviewView: View {
     private struct PreviewRequest: Equatable {
         let format: ExportFormat
         let contentRevision: String
+        let catalog: String
         let townHall: Int
         let equipment: [String]
         let hasBackground: Bool

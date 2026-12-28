@@ -155,6 +155,12 @@ struct DashboardView: View {
                 }
             }
 
+            if adsPreference == .banner {
+                Section {
+                    BannerAdPlaceholder()
+                }
+            }
+
             if !remoteContent.visibleEvents(for: dataService.selectedProfileID).isEmpty {
                 Section("Events") {
                     ForEach(remoteContent.visibleEvents(for: dataService.selectedProfileID)) { event in
@@ -187,12 +193,6 @@ struct DashboardView: View {
             } else {
                 ForEach(orderedSections, id: \.self) { section in
                     sectionView(for: section)
-                }
-            }
-
-            if adsPreference == .banner {
-                Section {
-                    BannerAdPlaceholder()
                 }
             }
 
@@ -1451,6 +1451,10 @@ struct DashboardView: View {
     }
 
     private static func parsedJSONURL(forResource name: String) -> URL? {
+        if let root = GameFiles.current.json {
+            let folder = name == "game_constants" ? root : root.appendingPathComponent("parsed_json_files")
+            return folder.appendingPathComponent(name + ".json")
+        }
         let bundle = Bundle.main
         let subdirectories: [String?] = [
             "json/parsed_json_files",
@@ -1467,7 +1471,8 @@ struct DashboardView: View {
         return bundle.url(forResource: name, withExtension: "json")
     }
 
-    private static let loadTownHallLimitsCache: [Int: [String: Any]]? = readTownHallLimits()
+    private static let loadTownHallLimitsStore = GameCache<[Int: [String: Any]]?>()
+    private static var loadTownHallLimitsCache: [Int: [String: Any]]? { loadTownHallLimitsStore.value { readTownHallLimits() } }
 
     private func loadTownHallLimits() -> [Int: [String: Any]]? { Self.loadTownHallLimitsCache }
 
@@ -1498,7 +1503,8 @@ struct DashboardView: View {
         return result.isEmpty ? nil : result
     }
 
-    private static let loadWallCountsFromGameConstantsCache: [Int: (maxWallLevel: Int, totalWalls: Int)]? = readWallCountsFromGameConstants()
+    private static let loadWallCountsFromGameConstantsStore = GameCache<[Int: (maxWallLevel: Int, totalWalls: Int)]?>()
+    private static var loadWallCountsFromGameConstantsCache: [Int: (maxWallLevel: Int, totalWalls: Int)]? { loadWallCountsFromGameConstantsStore.value { readWallCountsFromGameConstants() } }
 
     private func loadWallCountsFromGameConstants() -> [Int: (maxWallLevel: Int, totalWalls: Int)]? { Self.loadWallCountsFromGameConstantsCache }
 
@@ -1530,7 +1536,8 @@ struct DashboardView: View {
         return result.isEmpty ? nil : result
     }
 
-    private static let loadBuildingCostsCache: [Int: (cost: Int, thRequirement: Int)]? = readBuildingCosts()
+    private static let loadBuildingCostsStore = GameCache<[Int: (cost: Int, thRequirement: Int)]?>()
+    private static var loadBuildingCostsCache: [Int: (cost: Int, thRequirement: Int)]? { loadBuildingCostsStore.value { readBuildingCosts() } }
 
     private func loadBuildingCosts() -> [Int: (cost: Int, thRequirement: Int)]? { Self.loadBuildingCostsCache }
 

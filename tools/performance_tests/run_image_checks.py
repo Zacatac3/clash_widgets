@@ -39,6 +39,20 @@ class CheckScene: UIResponder, UIWindowSceneDelegate {
   window?.rootViewController = UIViewController()
   window?.makeKeyAndVisible()
   Task { @MainActor in
+   let bundled = GameFiles.bundled!
+   let sourceJSON = GameFiles.bundleJSON!
+   let installer = GameCatalogSync(folder: FileManager.default.temporaryDirectory.appendingPathComponent("test"),
+                                   bundledJSON: sourceJSON, baseline: bundled)
+   let version = GameManifest(schemaVersion: 1, version: bundled.version + 1, files: bundled.files)
+   do {
+    let snapshot = try await installer.install(version, over: GameFiles.current) { path, _ in
+     fatalError("Unexpected download for bundled file: \(path)")
+    }
+    GameFiles.select(snapshot)
+    precondition(GameFiles.uiImage(named: "equipment/blizzard_axe") != nil)
+    precondition(OreCostTable.shared.maximum(.legendary) == 33)
+    print("PASS: production catalog and all referenced bundle icons validated with zero downloads")
+   } catch { fatalError("Catalog failed validation: \(error)") }
    for level in [13, 18] {
     let source = UIImage(named: "town_hall/th\(level)")!
     precondition(source.cgImage!.width == 4096)
@@ -90,6 +104,7 @@ with tempfile.TemporaryDirectory(prefix='clashboard-image-checks-') as directory
     swift = temp / 'checks.swift'
     swift.write_text(source)
     shutil.copy2(assets, harness / 'Assets.car')
+    shutil.copytree(app / 'json', harness / 'json')
     (harness / 'Info.plist').write_bytes(plistlib.dumps({
         'CFBundleIdentifier': identifier, 'CFBundleExecutable': 'ImageChecks',
         'CFBundleName': 'ImageChecks', 'CFBundlePackageType': 'APPL',
@@ -98,7 +113,8 @@ with tempfile.TemporaryDirectory(prefix='clashboard-image-checks-') as directory
         'UIApplicationSceneManifest': {'UIApplicationSupportsMultipleScenes': False},
     }))
     subprocess.run(['xcrun', 'swiftc', '-parse-as-library', '-sdk', sdk,
-                    '-target', 'arm64-apple-ios18.0-simulator', str(swift), '-o', str(harness / 'ImageChecks')], check=True)
+                    '-target', 'arm64-apple-ios18.0-simulator', str(swift), *[str(root / 'clash_widgets' / f'{name}.swift') for name in
+                        ('GameFiles', 'Models', 'GameCatalog', 'GameCatalogSync')], '-o', str(harness / 'ImageChecks')], check=True)
     subprocess.run(['codesign', '--force', '--sign', '-', str(harness)], check=True)
     subprocess.run(['xcrun', 'simctl', 'install', device, str(harness)], check=True)
     try:

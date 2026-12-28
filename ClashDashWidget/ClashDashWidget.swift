@@ -23,11 +23,11 @@ private enum WidgetImageCache {
 }
 
 private func trimmedWidgetImage(named name: String) -> Image {
-    let key = name as NSString
+    let key = GameFiles.key(name) as NSString
     if let cached = WidgetImageCache.images.object(forKey: key) {
         return Image(uiImage: cached)
     }
-    if let source = UIImage(named: name) {
+    if let source = GameFiles.uiImage(named: name) {
         let trimmed = trimWidgetTransparentEdges(source)
         let cost = trimmed.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
         WidgetImageCache.images.setObject(trimmed, forKey: key, cost: cost)
@@ -269,6 +269,7 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: WidgetProfileIntent, in context: Context) async -> Timeline<SimpleEntry> {
+        GameFiles.select(GameFiles.readSelected())
         let (upgrades, builderCount, goldPassBoost, activeBoosts, totalBuilderUpgradesCount) = loadUpgrades(for: configuration)
         let text = loadDebugText(for: configuration)
         let (profileName, townHallLevel) = loadProfileInfo(for: configuration)
@@ -627,6 +628,7 @@ struct ClosestUpgradeProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: ClosestUpgradeIntent, in context: Context) async -> Timeline<ClosestUpgradeEntry> {
+        GameFiles.select(GameFiles.readSelected())
         let upgrade = loadClosestUpgrade(for: configuration)
         let activeBoosts = loadActiveBoosts(for: configuration)
         let entry = ClosestUpgradeEntry(date: Date(), upgrade: upgrade, typeLabel: label(for: configuration.upgradeType ?? .builders), activeBoosts: activeBoosts)
@@ -1225,6 +1227,7 @@ struct LabPetProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: WidgetProfileIntent, in context: Context) async -> Timeline<SimpleEntry> {
+        GameFiles.select(GameFiles.readSelected())
         let (upgrades, activeBoosts) = loadUpgradesAndBoosts(for: configuration)
         let (profileName, _) = loadProfileInfo(for: configuration)
         let entry = SimpleEntry(date: Date(), upgrades: upgrades, builderCount: 5, debugText: "LabPet", profileName: profileName, townHallLevel: 0, activeBoosts: activeBoosts)
@@ -2190,6 +2193,7 @@ struct BuilderBaseProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: WidgetProfileIntent, in context: Context) async -> Timeline<SimpleEntry> {
+        GameFiles.select(GameFiles.readSelected())
         let (upgrades, builderHallLevel, activeBoosts) = loadUpgradesAndBoosts(for: configuration)
         let (profileName, _) = loadProfileInfo(for: configuration)
         let entry = SimpleEntry(date: Date(), upgrades: upgrades, builderCount: 5, builderHallLevel: builderHallLevel, debugText: "BuilderBase", profileName: profileName, townHallLevel: 0, activeBoosts: activeBoosts)
@@ -2507,6 +2511,7 @@ struct MultiAccountWidgetProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: MultiAccountWidgetIntent, in context: Context) async -> Timeline<MultiAccountWidgetEntry> {
+        GameFiles.select(GameFiles.readSelected())
         let profiles = PersistentStore.loadState()?.profiles ?? []
         let now = Date()
         let horizon = now.addingTimeInterval(15 * 60)
