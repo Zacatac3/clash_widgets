@@ -7355,7 +7355,7 @@
       {
         "level": 10,
         "exportName": "squad_barracks_lvl10",
-        "buildTimeSeconds": 600000,
+        "buildTimeSeconds": 950400,
         "buildResource": "Elixir",
         "buildCost": 20000000,
         "townHallLevel": 17

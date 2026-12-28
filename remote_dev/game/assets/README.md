@@ -10,7 +10,7 @@ The [upgrade catalog](../json/progress_sections.json) lists curated items, categ
 | [crafted_defenses](crafted_defenses/) | 3 | 0 |
 | [lab](lab/) | 72 | 0 |
 | [heroes](heroes/) | 6 | 0 |
-| [buildings_home](buildings_home/) | 63 | 1 |
+| [buildings_home](buildings_home/) | 63 | 0 |
 | [builder_base](builder_base/) | 46 | 0 |
 | [pets](pets/) | 12 | 0 |
 | [town_hall](town_hall/) | 19 | 0 |
