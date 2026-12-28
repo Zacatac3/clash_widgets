@@ -58,7 +58,7 @@ Edit [source image sets](../../../../clash_widgets/Assets.xcassets/buildings_hom
 | `spell_factory.png` | Bundle | Spell Factory (1000020) · buildings / army |
 | `spell_tower.png` | Bundle | Spell Tower (1000072) · buildings / defense |
 | `spiky_tower.png` | Bundle | Spiky Tower (1000107) · buildings / defense |
-| `spring_trap.png` | Bundle | Spring Trap (12000001) · buildings / traps |
+| `spring_trap.png` | [Remote](spring_trap.png) | Spring Trap (12000001) · buildings / traps |
 | `squad_barracks.png` | Bundle | Squad Barracks (1000106) · buildings / army |
 | `super_wizard_tower.png` | Bundle | Super Wizard Tower (1000102) · buildings / defense |
 | `tornado_trap.png` | Bundle | Tornado Trap (12000016) · buildings / traps |

@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": 6,
+  "version": 7,
   "files": {
+    "assets/buildings_home/spring_trap.png": "c761b88cc8a8563202967d715d63afc2f5fa141da67eabb8109871707822364c",
     "assets/equipment/blizzard_axe.png": "8dbd796b64953457cb759da6da7f65f544ae2ae5b4d3059c40b35b19dd20b77c",
     "assets/equipment/fireball.png": "592627a93466112af881829d762eb9da508e63b2232d33994b88a70db16a1ab5",
     "json/asset_map.json": "49f06d6ef7945a31e5f5291000729dd800bd3c8d20264dbed656cfb6d4b541c2",
