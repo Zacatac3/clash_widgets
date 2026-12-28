@@ -15,7 +15,7 @@ Edit [source image sets](../../../../clash_widgets/Assets.xcassets/equipment) an
 | `electro_fangs.png` | Bundle | Electro Fangs · Dragon Duke · common |
 | `eternal_tome.png` | Bundle | Eternal Tome · Grand Warden · common |
 | `fire_heart.png` | Bundle | Fire Heart · Dragon Duke · common |
-| `fireball.png` | Bundle | Fireball · Grand Warden · epic |
+| `fireball.png` | [Remote](fireball.png) | Fireball · Grand Warden · epic |
 | `flame_blower.png` | Bundle | Flame Blower · Dragon Duke · common |
 | `frost_flake.png` | Bundle | Frost Flake · Royal Champion · epic |
 | `frozen_arrow.png` | Bundle | Frozen Arrow · Archer Queen · epic |
@@ -45,8 +45,8 @@ Edit [source image sets](../../../../clash_widgets/Assets.xcassets/equipment) an
 | `royal_gem.png` | Bundle | Royal Gem · Royal Champion · common |
 | `seeking_shield.png` | Bundle | Seeking Shield · Royal Champion · common |
 | `shiny_ore.png` | Bundle | Supporting artwork |
-| `snake_bracelet.png` | Bundle | Snake Bracelet · Barbarian King · epic |
-| `spiky_ball.png` | Bundle | Spiky Ball · Barbarian King · epic |
+| `snake_bracelet.png` | Bundle | Snake Bracelet · Barbarian King · epic2 |
+| `spiky_ball.png` | Bundle | Spiky Ball · Barbarian King · legendary |
 | `starry_ore.png` | Bundle | Supporting artwork |
 | `stick_horse.png` | Bundle | Stick Horse · Barbarian King · epic |
 | `stun_blaster.png` | Bundle | Stun Blaster · Dragon Duke · common |
