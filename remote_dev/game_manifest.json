@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": 10,
+  "version": 11,
   "files": {
     "assets/crafted_defenses/goblin_thrower.png": "fd34e5c054f72101704e1f8c8b32db10c9bb13510aef1a53a2cf74652c39c214",
     "assets/crafted_defenses/minion_hive.png": "32c8451717d54b402759d00402b6040e39389accb5ab0a7c898905a9157f79b1",
@@ -37,6 +37,6 @@
     "json/parsed_json_files/traps.json": "d42fa631ae61f17614d7de508716baf310bcb4124e4438a8cdee15840eae77fc",
     "json/parsed_json_files/villager_apprentices.json": "b3134043148d21050f269df5d4060c5b46fd16a5ec9a6797a0f39c675c7d2e7f",
     "json/parsed_json_files/weapons.json": "1cea44f57c584fb79bb396d66103f8ecc0283ca5d9c85baf14225c5077653180",
-    "json/progress_sections.json": "86b28b1f44a076db377e67648f53e58209bc1b6b72e415fecfe9d089e884f9d9"
+    "json/progress_sections.json": "fd4eaa260cb0bc5b578afb8b20ac6afdaa4c64aa95899cbe1236cbe09b4b7d05"
   }
 }
