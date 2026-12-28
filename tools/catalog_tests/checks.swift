@@ -5,7 +5,13 @@ if CommandLine.arguments.contains("--future-json") {
     precondition(ProgressCatalog.heroes(in: nil, fallback: [], townHall: 19).first?.maxLevel == 116)
     let tesla = ProgressCatalog.sections.flatMap(\.groups).flatMap(\.items).first { $0.id == 1000019 }!
     precondition(ProgressCatalog.superchargeDefinition(for: tesla) != nil, "A future explicit JSON link must enable supercharges")
-    print("PASS: future hero levels and supercharge reactivation follow JSON without code edits")
+    let parsed = root.appendingPathComponent("parsed_json_files")
+    let buildings = try JSONDecoder().decode([ParsedBuilding].self, from: Data(contentsOf: parsed.appendingPathComponent("buildings.json")))
+    let miniLevels = try JSONDecoder().decode([ParsedMiniLevel].self, from: Data(contentsOf: parsed.appendingPathComponent("mini_levels.json")))
+    let service = DataService()
+    service.activeSuperchargesByBuildingID = ParsedMiniLevel.byBuildingID(buildings: buildings, definitions: miniLevels)
+    precondition(service.superchargeDuration(buildingID: tesla.id, buildingName: tesla.name, level: 1) == 12345)
+    print("PASS: future hero levels and an explicitly linked supercharge with an unrelated internal name")
     exit(0)
 }
 let expected19 = [28000000: 115, 28000001: 115, 28000006: 100, 28000002: 90, 28000004: 60, 28000007: 30]

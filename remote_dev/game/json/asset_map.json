@@ -191,5 +191,8 @@
   "Drop Ship": "drop_ship",
   "Night Witch": "night_witch",
   "Hog Glider": "hog_glider",
-  "Electrofire Wizard": "electrofire_wizard"
+  "Electrofire Wizard": "electrofire_wizard",
+  "Rocket Artillery": "rocket_artillery",
+  "Minion Hive": "minion_hive",
+  "Goblin Thrower": "goblin_thrower"
 }

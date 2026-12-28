@@ -15,7 +15,7 @@ Edit [source image sets](../../../../clash_widgets/Assets.xcassets/equipment) an
 | `electro_fangs.png` | Bundle | Electro Fangs · Dragon Duke · common |
 | `eternal_tome.png` | Bundle | Eternal Tome · Grand Warden · common |
 | `fire_heart.png` | Bundle | Fire Heart · Dragon Duke · common |
-| `fireball.png` | Bundle | Fireball · Grand Warden · epic |
+| `fireball.png` | [Remote](fireball.png) | Fireball · Grand Warden · epic |
 | `flame_blower.png` | Bundle | Flame Blower · Dragon Duke · common |
 | `frost_flake.png` | Bundle | Frost Flake · Royal Champion · epic |
 | `frozen_arrow.png` | Bundle | Frozen Arrow · Archer Queen · epic |

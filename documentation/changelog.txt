@@ -214,7 +214,7 @@ Town Hall 19 Update + better support for Multi Account Users
 - Major backend performance improvements
 - Fixed many areas that cause temporary lag spikes or scroll lag
 
-1.4.1 - 12/27/26
+1.5 - 12/27/26
 New equipment rarity + crafted Defenses
 
 *What's New*

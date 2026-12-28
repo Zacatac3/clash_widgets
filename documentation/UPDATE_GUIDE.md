@@ -24,7 +24,7 @@ Both app rows and widgets use `UpgradePresentationCatalog` to read the same cura
 
 `townhall_levels.json` is used by the debug Town Hall progress totals and the dashboard wall count calculation. The dashboard can fall back to `game_constants.json`, which previously masked an empty parsed file. The CSV parser now matches building/trap names instead of the removed `Troop Housing` marker, inherits blank count cells from the previous Town Hall, and rejects missing count columns before replacing any generated files.
 
-Supercharge availability comes from each building's explicit `miniLevels` link in `buildings.json` (the CSV `MiniLevels` column). Old rows in `mini_levels.json` alone do not enable supercharges. The Progress card and Master List debug view follow these active links; no per-update Swift allowlist is needed. Eligibility also requires the overall maximum building level and the mini-level Town Hall requirement. Hero maximum levels likewise come from generated hero/Hero Hall JSON; fixed expected values in regression tests are assertions, not runtime caps.
+Supercharge availability comes from each building's explicit `miniLevels` link in `buildings.json` (the CSV `MiniLevels` column). The value identifies the matching record in `mini_levels.json`, which supplies the levels, costs, timings and Town Hall requirement. Progress, the Master List's upgrade details and imported timers follow this link. A building already in the catalog needs no additional curated entry when it gets a supercharge. Progress also checks the overall maximum building level and Town Hall requirement. Hero maximum levels come from the generated hero and Hero Hall data.
 
 ## What each file controls
 

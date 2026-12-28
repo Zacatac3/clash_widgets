@@ -205,6 +205,7 @@ class DataService: ObservableObject {
     var cachedParsedUnits: [String: [Int: ParsedUnitData]] = [:]
     var cachedMiniLevels: [ParsedMiniLevel]?
     private var cachedMiniLevelsByName: [String: ParsedMiniLevel] = [:]
+    private(set) var activeSuperchargesByBuildingID: [Int: ParsedMiniLevel] = [:]
     private var cachedMiniLevelsNameMap: [String: String] = [:]
     private var cachedHelperLevelsByName: [String: [HelperLevel]] = [:]
     private var cachedWeaponUpgradeLevelsByInternalName: [String: [Int: WeaponUpgradeLevelData]] = [:]
@@ -259,6 +260,9 @@ class DataService: ObservableObject {
         cachedBuildingNameToId = loadBuildingNameToIdData()
         cachedMiniLevels = loadMiniLevelsData()
         cachedMiniLevelsByName = makeMiniLevelsByInternalName(cachedMiniLevels ?? [])
+        activeSuperchargesByBuildingID = ParsedMiniLevel.byBuildingID(
+            buildings: cachedParsedBuildings ?? [], definitions: cachedMiniLevels ?? []
+        )
         cachedMiniLevelsNameMap = loadMiniLevelsNameMap()
         cachedHelperLevelsByName = loadHelperLevelsData()
     }
@@ -2158,9 +2162,8 @@ class DataService: ObservableObject {
         buildingName: String,
         superchargeTargetLevel: Int?
     ) -> TimeInterval? {
-        if let target = superchargeTargetLevel,
-           let scDuration = durationForSupercharge(buildingName: buildingName, targetLevel: target) {
-            return scDuration
+        if let target = superchargeTargetLevel {
+            return durationForSupercharge(buildingID: dataId, buildingName: buildingName, targetLevel: target)
         }
 
         if let unitDuration = durationForUnit(dataId: dataId, currentLevel: level) {
@@ -2274,7 +2277,13 @@ class DataService: ObservableObject {
         return [:]
     }
 
-    private func durationForSupercharge(buildingName: String, targetLevel: Int) -> TimeInterval? {
+    private func durationForSupercharge(buildingID: Int, buildingName: String, targetLevel: Int) -> TimeInterval? {
+        if let linked = activeSuperchargesByBuildingID[buildingID] {
+            guard let seconds = linked.levels.first(where: { $0.level == targetLevel })?.buildTimeSeconds,
+                  seconds > 0 else { return nil }
+            return TimeInterval(seconds)
+        }
+        // Retired supercharges can still appear in older village exports.
         guard !buildingName.isEmpty else { return nil }
         let normalized = buildingName.lowercased()
         let displayCandidates = [

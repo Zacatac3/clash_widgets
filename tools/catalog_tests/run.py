@@ -15,8 +15,16 @@ source = (root / "clash_widgets/ContentView/ProgressView.swift").read_text()
 catalog = source[source.index("enum ProgressCatalog {"):source.index("enum ProgressDisplaySettings {")]
 source = (root / "clash_widgets/DataService.swift").read_text()
 building_names = source[source.index("    func loadBuildingNameToIdData()"):source.index("    func loadParsedUnits(")]
+supercharge_duration = source[source.index("    private func durationForSupercharge("):source.index("    private static func loadNameMapping()")]
 stub = '''import Foundation
 final class DataService {
+    var activeSuperchargesByBuildingID: [Int: ParsedMiniLevel] = [:]
+    var cachedMiniLevelsByName: [String: ParsedMiniLevel] = [:]
+    var cachedMiniLevelsNameMap: [String: String] = [:]
+
+    func superchargeDuration(buildingID: Int, buildingName: String, level: Int) -> TimeInterval? {
+        durationForSupercharge(buildingID: buildingID, buildingName: buildingName, targetLevel: level)
+    }
     static func candidateFolderURLs(named folder: String) -> [URL] {
         let root = URL(fileURLWithPath: CommandLine.arguments[1])
         return [folder == "json" ? root : root.appendingPathComponent(folder)]
@@ -24,7 +32,7 @@ final class DataService {
 '''
 with tempfile.TemporaryDirectory(prefix="clashboard-catalog-tests-") as temporary:
     main = Path(temporary) / "main.swift"
-    main.write_text(stub + building_names + "\n}\n" + catalog + "\n" +
+    main.write_text(stub + building_names + supercharge_duration + "\n}\n" + catalog + "\n" +
                     (root / "tools/catalog_tests/checks.swift").read_text())
     executable = Path(temporary) / "checks"
     subprocess.run(["xcrun", "swiftc", "-module-cache-path", "/tmp/clashboard-swift-module-cache",
@@ -54,12 +62,19 @@ with tempfile.TemporaryDirectory(prefix="clashboard-catalog-tests-") as temporar
     heroes_path.write_text(json.dumps(heroes))
     buildings_path = data / "parsed_json_files/buildings.json"
     buildings = json.loads(buildings_path.read_text())
-    next(building for building in buildings if building["id"] == 1000019)["miniLevels"] = "Hidden Tesla Mini Levels"
+    next(building for building in buildings if building["id"] == 1000019)["miniLevels"] = "Future Coil Upgrades"
     buildings_path.write_text(json.dumps(buildings))
+    mini_path = data / "parsed_json_files/mini_levels.json"
+    mini = json.loads(mini_path.read_text())
+    link = next(row for row in mini if row["internalName"] == "Hidden Tesla Mini Levels")
+    link["internalName"] = "Future Coil Upgrades"
+    link["levels"][0]["buildTimeSeconds"] = 12345
+    mini_path.write_text(json.dumps(mini))
     subprocess.run([str(executable), str(data), "--future-json"], check=True)
     # Restore production JSON for the independent sync checks below.
     shutil.copy2(root / "clash_widgets/json/parsed_json_files/heroes.json", heroes_path)
     shutil.copy2(root / "clash_widgets/json/parsed_json_files/buildings.json", buildings_path)
+    shutil.copy2(root / "clash_widgets/json/parsed_json_files/mini_levels.json", mini_path)
     catalog_path = data / "progress_sections.json"
     catalog_data = json.loads(catalog_path.read_text())
     squad = next(section for section in catalog_data["sections"] if section["id"] == "squads")["groups"][0]["items"][0]

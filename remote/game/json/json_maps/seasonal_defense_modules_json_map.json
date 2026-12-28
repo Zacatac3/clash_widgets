@@ -210,47 +210,47 @@
     "id": 102000041
   },
   "RocketArtilleryTowerHPModule": {
-    "displayName": "RocketArtilleryTowerHPModule",
+    "displayName": "Rocket Artillery HP Upgrade",
     "internalName": "RocketArtilleryTowerHPModule",
     "id": 102000042
   },
   "RocketArtilleryTowerAttackModule": {
-    "displayName": "RocketArtilleryTowerAttackModule",
+    "displayName": "Rocket Artillery DPS Upgrade",
     "internalName": "RocketArtilleryTowerAttackModule",
     "id": 102000043
   },
   "RocketArtilleryTowerEffectModule": {
-    "displayName": "RocketArtilleryTowerEffectModule",
+    "displayName": "Rocket Artillery Special Upgrade",
     "internalName": "RocketArtilleryTowerEffectModule",
     "id": 102000044
   },
   "MinionHiveLauncherHPModule": {
-    "displayName": "MinionHiveLauncherHPModule",
+    "displayName": "Minion Hive HP Upgrade",
     "internalName": "MinionHiveLauncherHPModule",
     "id": 102000045
   },
   "MinionHiveLauncherAttackModule": {
-    "displayName": "MinionHiveLauncherAttackModule",
+    "displayName": "Minion Hive DPS Upgrade",
     "internalName": "MinionHiveLauncherAttackModule",
     "id": 102000046
   },
   "MinionHiveLauncherEffectModule": {
-    "displayName": "MinionHiveLauncherEffectModule",
+    "displayName": "Minion Hive Special Upgrade",
     "internalName": "MinionHiveLauncherEffectModule",
     "id": 102000047
   },
   "GoblinThrowerTowerHPModule": {
-    "displayName": "GoblinThrowerTowerHPModule",
+    "displayName": "Goblin Thrower HP Upgrade",
     "internalName": "GoblinThrowerTowerHPModule",
     "id": 102000048
   },
   "GoblinThrowerTowerAttackModule": {
-    "displayName": "GoblinThrowerTowerAttackModule",
+    "displayName": "Goblin Thrower DPS Upgrade",
     "internalName": "GoblinThrowerTowerAttackModule",
     "id": 102000049
   },
   "GoblinThrowerTowerEffectModule": {
-    "displayName": "GoblinThrowerTowerEffectModule",
+    "displayName": "Goblin Thrower Special Upgrade",
     "internalName": "GoblinThrowerTowerEffectModule",
     "id": 102000050
   }

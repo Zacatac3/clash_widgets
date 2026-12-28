@@ -784,11 +784,28 @@ struct ParsedBuilding: Codable {
     let id: Int
     let internalName: String
     let levels: [ParsedBuildingLevel]
+    let miniLevels: String?
 }
 
 struct ParsedMiniLevel: Codable {
     let internalName: String
     let levels: [ParsedMiniLevelLevel]
+
+    static func linkKey(_ name: String) -> String {
+        name.lowercased().replacingOccurrences(of: "[^a-z0-9]", with: "", options: .regularExpression)
+    }
+
+    static func byBuildingID(buildings: [ParsedBuilding], definitions: [Self]) -> [Int: Self] {
+        var byName: [String: Self] = [:]
+        for definition in definitions { byName[linkKey(definition.internalName)] = definition }
+
+        var byID: [Int: Self] = [:]
+        for building in buildings {
+            guard let link = building.miniLevels, !link.isEmpty, let definition = byName[linkKey(link)] else { continue }
+            byID[building.id] = definition
+        }
+        return byID
+    }
 }
 
 struct ParsedMiniLevelLevel: Codable {

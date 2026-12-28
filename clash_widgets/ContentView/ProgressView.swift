@@ -1171,13 +1171,13 @@ enum ProgressCatalog {
         for entry in entries {
             guard let internalName = entry["internalName"] as? String,
                   let levels = entry["levels"] as? [[String: Any]] else { continue }
-            levelsByName[normalized(internalName)] = levels
+            levelsByName[ParsedMiniLevel.linkKey(internalName)] = levels
         }
         // Orphan mini-level definitions remain in the CSV after supercharges
         // are removed. Only an explicit building link makes them available.
         return parsedEntries(file: "buildings").reduce(into: [:]) { result, pair in
             guard let name = pair.value["miniLevels"] as? String, !name.isEmpty,
-                  let levels = levelsByName[normalized(name)] else { return }
+                  let levels = levelsByName[ParsedMiniLevel.linkKey(name)] else { return }
             result[pair.key] = levels
         }
     } }
@@ -1210,10 +1210,6 @@ enum ProgressCatalog {
             counts[building.supercharge ?? 0, default: 0] += building.cnt ?? 1
         }
         return counts
-    }
-
-    private static func normalized(_ value: String) -> String {
-        value.lowercased().replacingOccurrences(of: "[^a-z0-9]", with: "", options: .regularExpression)
     }
 
     private static func facilityLevel(for category: String, townHall: Int) -> Int {

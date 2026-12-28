@@ -561,6 +561,7 @@ struct MasterListDebugView: View {
         let id: Int?
         let name: String
         var asset: String? = nil
+        var miniLevelName: String? = nil
     }
 
     private struct LevelDetail: Identifiable {
@@ -605,7 +606,6 @@ struct MasterListDebugView: View {
     @State private var expandedKeys: Set<String> = []
     @State private var loadingDetailKeys: Set<String> = []
     @State private var levelDetailsByKey: [String: [LevelDetail]] = [:]
-    @State private var superchargeInternalByDisplayName: [String: String] = [:]
     @State private var guardianCharacterIDByGuardianID: [Int: Int] = [:]
     @State private var seasonalModuleArchetypeByID: [Int: String] = [:]
     @State private var seasonalModulesByArchetypeID: [Int: [SeasonalModuleInfo]] = [:]
@@ -857,14 +857,13 @@ struct MasterListDebugView: View {
     private func findParsedMatch(for flattened: FlattenedEntry) -> (object: [String: Any], fileName: String)? {
         let entry = flattened.entry
         let folders = DataService.candidateFolderURLs(named: "parsed_json_files")
-        let candidateFiles = [
+        let candidateFiles = flattened.subcategory == "supercharges" ? ["mini_levels.json"] : [
             "buildings.json",
             "characters.json",
             "heroes.json",
             "pets.json",
             "spells.json",
             "traps.json",
-            "mini_levels.json",
             "seasonal_defense_modules.json",
             "guardians.json",
             "weapons.json"
@@ -886,6 +885,10 @@ struct MasterListDebugView: View {
     }
 
     private func matches(entry: MasterListEntry, parsedObject: [String: Any], flattened: FlattenedEntry) -> Bool {
+        if flattened.subcategory == "supercharges" {
+            guard let link = entry.miniLevelName, let name = parsedObject["internalName"] as? String else { return false }
+            return ParsedMiniLevel.linkKey(link) == ParsedMiniLevel.linkKey(name)
+        }
         if let entryId = entry.id {
             if let parsedId = parsedObject["id"] as? Int, parsedId == entryId {
                 return true
@@ -914,14 +917,6 @@ struct MasterListDebugView: View {
         let parsedInternal = normalizeLookupName(parsedObject["internalName"] as? String)
         let parsedName = normalizeLookupName(parsedObject["name"] as? String)
 
-        if flattened.subcategory == "supercharges" {
-            let lookupName = normalizeLookupName(entry.name)
-            if let internalName = superchargeInternalByDisplayName[lookupName],
-               parsedInternal == normalizeLookupName(internalName) {
-                return true
-            }
-        }
-
         let normalizedEntryName = normalizeLookupName(entry.name)
         if !normalizedEntryName.isEmpty {
             if parsedInternal == normalizedEntryName || parsedName == normalizedEntryName {
@@ -939,12 +934,6 @@ struct MasterListDebugView: View {
         let compactEntryName = normalizeLookupName(entry.name.replacingOccurrences(of: " Supercharge", with: ""))
         if !compactEntryName.isEmpty,
            (parsedInternal == compactEntryName || parsedName == compactEntryName) {
-            return true
-        }
-
-        if flattened.subcategory == "supercharges",
-           !compactEntryName.isEmpty,
-           parsedInternal.contains(compactEntryName) {
             return true
         }
 
@@ -1071,8 +1060,10 @@ struct MasterListDebugView: View {
         } else if let buildings = ProgressCatalog.sections.first(where: { $0.id == "buildings" }) {
             for item in buildings.groups.flatMap(\.items) where ProgressCatalog.superchargeDefinition(for: item) != nil {
                 let key = item.image ?? item.name.slugifiedAssetName
+                let miniLevelName = dataService.activeSuperchargesByBuildingID[item.id]?.internalName
                 grouped["buildings", default: [:]]["supercharges", default: []]
-                    .append(MasterListEntry(key: key, id: nil, name: "\(item.name) Supercharge"))
+                    .append(MasterListEntry(key: key, id: nil, name: "\(item.name) Supercharge",
+                                            miniLevelName: miniLevelName))
             }
         }
 
@@ -1110,7 +1101,6 @@ struct MasterListDebugView: View {
         }
         catalog = file
         loadError = nil
-        loadMiniLevelMap()
         loadProfileSnapshot()
     }
 
@@ -1350,26 +1340,6 @@ struct MasterListDebugView: View {
             return LevelRange(min: level, max: level)
         }
         return LevelRange(min: min(existing.min, level), max: max(existing.max, level))
-    }
-
-    private func loadMiniLevelMap() {
-        guard superchargeInternalByDisplayName.isEmpty else { return }
-        let folders = DataService.candidateFolderURLs(named: "json_maps")
-
-        for folder in folders {
-            let url = folder.appendingPathComponent("mini_levels_json_map.json")
-            guard let data = try? Data(contentsOf: url) else { continue }
-            guard let raw = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: [String: Any]] else { continue }
-
-            var lookup: [String: String] = [:]
-            for value in raw.values {
-                guard let display = value["displayName"] as? String,
-                      let internalName = value["internalName"] as? String else { continue }
-                lookup[normalizeLookupName(display)] = internalName
-            }
-            superchargeInternalByDisplayName = lookup
-            return
-        }
     }
 
     private func loadGuardianCharacterBridgeMap() {

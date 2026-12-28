@@ -977,6 +977,45 @@
             }
           ],
           "category": "seasonal_defense"
+        },
+        {
+          "id": "capital_defenses",
+          "title": "Crafted Defenses",
+          "assetFolder": "crafted_defenses",
+          "category": "seasonal_defense",
+          "startsAt": "2026-12-31T08:00:00Z",
+          "items": [
+            {
+              "id": 103000014,
+              "name": "Rocket Artillery",
+              "image": "rocket_artillery",
+              "moduleIds": [
+                102000042,
+                102000043,
+                102000044
+              ]
+            },
+            {
+              "id": 103000015,
+              "name": "Minion Hive",
+              "image": "minion_hive",
+              "moduleIds": [
+                102000045,
+                102000046,
+                102000047
+              ]
+            },
+            {
+              "id": 103000016,
+              "name": "Goblin Thrower",
+              "image": "goblin_thrower",
+              "moduleIds": [
+                102000048,
+                102000049,
+                102000050
+              ]
+            }
+          ]
         }
       ],
       "domain": "buildings"

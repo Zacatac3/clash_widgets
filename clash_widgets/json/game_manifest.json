@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": 3,
+  "version": 4,
   "files": {
-    "assets/equipment/blizzard_axe.png": "8dbd796b64953457cb759da6da7f65f544ae2ae5b4d3059c40b35b19dd20b77c",
-    "json/asset_map.json": "49f06d6ef7945a31e5f5291000729dd800bd3c8d20264dbed656cfb6d4b541c2",
+    "assets/crafted_defenses/goblin_thrower.png": "fd34e5c054f72101704e1f8c8b32db10c9bb13510aef1a53a2cf74652c39c214",
+    "assets/crafted_defenses/minion_hive.png": "32c8451717d54b402759d00402b6040e39389accb5ab0a7c898905a9157f79b1",
+    "assets/crafted_defenses/rocket_artillery.png": "118edcd0348a7120a9803b2157e57c66265032e59e62e652dd887804e32c898f",
+    "assets/equipment/blizzard_axe.png": "2106b4153a96f3a2a36ce1492061c12cdac9944969d411cbeb4864e79cab4896",
+    "assets/equipment/fireball.png": "592627a93466112af881829d762eb9da508e63b2232d33994b88a70db16a1ab5",
+    "json/asset_map.json": "cb4a3f43bf657a663261119a287979b19bdcff0c7d7bc0325774df9de509e21c",
     "json/game_constants.json": "7cd2719e7419c925435d5c13e24ef1cf876627c7a3ecca169601c6666f703b1d",
     "json/heroes_config.json": "bfa27599dfe3fe7e99c3edb61cc584fc7638625fe9c36d18475079d5f53bc12b",
     "json/json_maps/buildings_json_map.json": "11f6c8a97c1999381a030a935242ee58fa68ac2eff3a4546643e3866dec59ccd",
@@ -13,12 +17,12 @@
     "json/json_maps/mini_levels_json_map.json": "38f5d6e3e1856e2a3b8f106cd0afb041a46426f087c51884628150c5d451fb96",
     "json/json_maps/pets_json_map.json": "db72c07673be3fba15ae13cefb6ef780a14ca2775625e0a1eb66095040ad3ca9",
     "json/json_maps/seasonal_defense_archetypes_json_map.json": "172ae55f7df46af25131342b11627aef7d3e6f0e37c76dacf30a33faa1198c79",
-    "json/json_maps/seasonal_defense_modules_json_map.json": "c71bec9a22424447366f956bc866d2ca8fb673760fb684b720cf4345d26730e5",
+    "json/json_maps/seasonal_defense_modules_json_map.json": "9526f6a92b8bcfde9211e5b0e0ba5ac9198a47de4b8fbbe45b70ca14fdb1aa18",
     "json/json_maps/spells_json_map.json": "16999fb4e5b985557b091b5dd9b6cc1fe7cfcf407551f47c015b1b9d3475fef4",
     "json/json_maps/traps_json_map.json": "584e6555d66cd01760b5eed049ed8df00a2eff661ae2780a1696293eb2f49a23",
     "json/json_maps/villager_apprentices_json_map.json": "44d574ad648776687d8331c41baec5d1e47d96f409535e274433a7afecb0951b",
     "json/json_maps/weapons_json_map.json": "69ebaeeb9eb181c42a480000573712b0ce65eb0cb2a75601f57d24b50d31921d",
-    "json/mapping.json": "6b9ed50d060c172dbba37c7f4b55c26b645a38f4c4b2fc1537f797ff00c9409c",
+    "json/mapping.json": "67f10450e24e959caa8ff4b44e958704a08bc65941f9682e026f6483828fabca",
     "json/ore_costs.json": "458907dbf272613f66ad154a678c91dca665d72d4ba19ddc51ddf31b9fd38365",
     "json/parsed_json_files/buildings.json": "ea25bed1f81545a9609ab9aaf765eca28c4e6df3c2c36387a9c30ea04ca8b0c3",
     "json/parsed_json_files/characters.json": "ec2633b06d9bd6bd69324d5f017c2bf8f926003929aa9aa12ed99ccafaadb002",
@@ -33,6 +37,6 @@
     "json/parsed_json_files/traps.json": "d42fa631ae61f17614d7de508716baf310bcb4124e4438a8cdee15840eae77fc",
     "json/parsed_json_files/villager_apprentices.json": "b3134043148d21050f269df5d4060c5b46fd16a5ec9a6797a0f39c675c7d2e7f",
     "json/parsed_json_files/weapons.json": "cb6b3734e58094253a9b72402038e7f2353986e1e7689f147cf6cf0691f81b8e",
-    "json/progress_sections.json": "59b1da292fed927d0d81eeff1b12991f1a2d665aefc3c404704e492467d28fe6"
+    "json/progress_sections.json": "86b28b1f44a076db377e67648f53e58209bc1b6b72e415fecfe9d089e884f9d9"
   }
 }
