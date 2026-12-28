@@ -19,21 +19,36 @@ The CSV parser can extract unreleased and internal records. Its tables supply le
 
 Use `--review` after sync and before regenerating a feed to see raw ID changes, category changes and changed files. Check the JSON diffs for levels, times and costs. See the [live asset inventory](../remote/game/assets/README.md) or [dev asset inventory](../remote_dev/game/assets/README.md) for expected filenames.
 
+## Compare catalogs
+
+`--diff` compares two manifests and reports changed files, image hashes and equipment assignments. Add `--details` for the line-by-line JSON changes, including upgrade costs and times.
+
+```sh
+python3 tools/publish_game_catalog.py --diff dev:3 dev:5
+python3 tools/publish_game_catalog.py --diff live dev
+python3 tools/publish_game_catalog.py --diff bundle dev --details
+python3 tools/publish_game_catalog.py --diff dev@origin/main dev
+```
+
+`dev` and `live` select the prepared feeds in your checkout. `bundle` selects the stamped app snapshot. A version suffix such as `:3` can also find a catalog committed in the current branch's Git history. Use an explicit Git ref, such as `@origin/main` or `@50cf97d`, to select a different branch or an exact commit. Commit each release to keep it available for later comparisons.
+
 ## How versions work
 
-[Live](../remote/game_manifest.json), [dev](../remote_dev/game_manifest.json) and the [bundled snapshot](../clash_widgets/json/game_manifest.json) currently use version 3. Each feed has one increasing `version` for the complete game catalog, independent of app build numbers, news IDs and events. `schemaVersion` describes the manifest format. Leave it at 1 for content updates. The catalog itself uses schema 4, which requires the app build that reads the consolidated format.
+[Live](../remote/game_manifest.json) and [dev](../remote_dev/game_manifest.json) each have an increasing `version` for the complete game catalog. The [bundled snapshot](../clash_widgets/json/game_manifest.json) tracks the version that ships with the app. These versions are independent of app build numbers, news IDs and events. `schemaVersion` describes the manifest format. Leave it at 1 for content updates. The catalog itself uses schema 4, which requires the app build that reads the consolidated format.
+
+The publisher adds one to the selected feed's version in the current checkout. If the bundled version is higher, it adds one to that version so the app can accept the update. Bring the checkout up to date with the branch you plan to publish to. Use `--version N` to set a number explicitly. Each generation without a version flag increments the selected feed.
 
 Each JSON file and remote PNG has a SHA-256 digest in `files`. A release can change a single icon, an entire set of tables or both. The app ignores older releases and reuses matching files from its bundle or selected cache. A reused version with different hashes is rejected. Index READMEs are for browsing on GitHub and never downloaded by the app. News and event images stay in each feed's `images/` directory.
 
 ## Release a change
 
 1. Edit the sources in `clash_widgets/json/` and `clash_widgets/Assets.xcassets/`. For an equipment-only update, skip the CSV parser. For a game update, follow the [CSV conversion steps](UPDATE_GUIDE.md) and review the ID changes.
-2. Run the commands below from the repository root. Use an integer higher than the installed bundle and the previous version on the target feed. Each published version identifies one immutable set of file hashes.
+2. Run the commands below from the repository root. Each published version identifies one immutable set of file hashes.
 
 ```sh
 python3 tools/sync_game_catalog.py
 python3 tools/publish_game_catalog.py --dev --review
-python3 tools/publish_game_catalog.py --dev --version 4
+python3 tools/publish_game_catalog.py --dev
 python3 tools/publish_game_catalog.py --dev --check
 ```
 
@@ -42,7 +57,7 @@ python3 tools/publish_game_catalog.py --dev --check
 
 ```sh
 python3 tools/publish_game_catalog.py --review
-python3 tools/publish_game_catalog.py --version 4 --bundle
+python3 tools/publish_game_catalog.py --bundle
 python3 tools/publish_game_catalog.py --check
 ```
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": 5,
+  "version": 6,
   "files": {
     "assets/equipment/blizzard_axe.png": "8dbd796b64953457cb759da6da7f65f544ae2ae5b4d3059c40b35b19dd20b77c",
     "assets/equipment/fireball.png": "592627a93466112af881829d762eb9da508e63b2232d33994b88a70db16a1ab5",
@@ -21,7 +21,7 @@
     "json/json_maps/weapons_json_map.json": "69ebaeeb9eb181c42a480000573712b0ce65eb0cb2a75601f57d24b50d31921d",
     "json/mapping.json": "6b9ed50d060c172dbba37c7f4b55c26b645a38f4c4b2fc1537f797ff00c9409c",
     "json/ore_costs.json": "458907dbf272613f66ad154a678c91dca665d72d4ba19ddc51ddf31b9fd38365",
-    "json/parsed_json_files/buildings.json": "ea25bed1f81545a9609ab9aaf765eca28c4e6df3c2c36387a9c30ea04ca8b0c3",
+    "json/parsed_json_files/buildings.json": "089403473474160253036fe8fa18d70056c3e10f915633aff8670e0e050f8320",
     "json/parsed_json_files/characters.json": "ec2633b06d9bd6bd69324d5f017c2bf8f926003929aa9aa12ed99ccafaadb002",
     "json/parsed_json_files/guardians.json": "09d8a67ad87c699ae5ce6dd47a4c98f11c91ca62016409bb4a81dd06a97f4d3e",
     "json/parsed_json_files/heroes.json": "531449e76d9b4da18a3d520c3edee15c733786fb5b93fe65d85633ffe0224bae",

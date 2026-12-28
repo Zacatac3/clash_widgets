@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Prepare a GitHub game release from the app's existing JSON and image sets. Never pushes."""
 import argparse
+from dataclasses import dataclass
 from datetime import datetime
+from difflib import unified_diff
 import hashlib
 import json
 from pathlib import Path
 import re
 import struct
+import subprocess
 import sys
 
 sys.dont_write_bytecode = True
@@ -25,6 +28,7 @@ RETIRED_TABLES = {
     "json/master_lists/home_village_master_upgrades.json",
     "json/master_lists/builder_base_master_upgrades.json",
 }
+CATALOG_PATHS = {"dev": "remote_dev", "live": "remote", "bundle": "clash_widgets/json"}
 
 
 def catalog_sections(catalog):
@@ -44,6 +48,112 @@ def curated_entries(catalog):
                     raise ValueError(f"Duplicate or invalid catalog entry: {item}")
                 entries[game_id] = (village, section["domain"], category, item["name"])
     return entries
+
+
+def git(root, *args):
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+    if result.returncode:
+        raise ValueError(result.stderr.decode().strip())
+    return result.stdout
+
+
+def manifest_history(root, path):
+    for revision in git(root, "log", "--format=%H", "--", path).decode().splitlines():
+        try:
+            manifest = json.loads(git(root, "show", f"{revision}:{path}"))
+        except ValueError:
+            continue  # The manifest was deleted at this revision.
+        yield revision, manifest
+
+
+@dataclass
+class CatalogSnapshot:
+    root: Path
+    feed: str
+    manifest: dict
+    revision: str | None
+
+    @property
+    def label(self):
+        location = f" ({self.revision[:10]})" if self.revision else ""
+        return f"{self.feed} v{self.manifest['version']}{location}"
+
+    def json_file(self, key):
+        directory = CATALOG_PATHS[self.feed]
+        relative = (f"{directory}/{key.removeprefix('json/')}" if self.feed == "bundle"
+                    else f"{directory}/game/{key}")
+        if self.revision:
+            data = git(self.root, "show", f"{self.revision}:{relative}")
+        else:
+            path = self.root / relative
+            data = path.read_bytes() if path.is_file() else b""
+        expected = self.manifest["files"][key]
+        if digest(data) == expected:
+            return data
+        if self.feed == "bundle" and self.revision is None:
+            # Source JSON can have edits for the next release. Find the stamped bytes.
+            for revision, manifest in manifest_history(self.root, f"{directory}/game_manifest.json"):
+                if manifest == self.manifest:
+                    candidate = git(self.root, "show", f"{revision}:{relative}")
+                    if digest(candidate) == expected:
+                        return candidate
+        raise ValueError(f"{self.label} does not match its manifest for {key}")
+
+
+def load_snapshot(selector, root=ROOT):
+    match = re.fullmatch(r"(dev|live|bundle)(?::([1-9][0-9]*)|@(.+))?", selector)
+    if not match:
+        raise ValueError(f"Invalid catalog {selector!r}. Use dev, live or bundle, optionally with :VERSION or @REF")
+    feed, number, ref = match.groups()
+    path = f"{CATALOG_PATHS[feed]}/game_manifest.json"
+    if ref:
+        revision = git(root, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").decode().strip()
+        manifest = json.loads(git(root, "show", f"{revision}:{path}"))
+        return CatalogSnapshot(root, feed, manifest, revision)
+    manifest = read(root / path)
+    if number is None or manifest["version"] == int(number):
+        return CatalogSnapshot(root, feed, manifest, None)
+    for revision, manifest in manifest_history(root, path):
+        if manifest["version"] == int(number):
+            return CatalogSnapshot(root, feed, manifest, revision)
+    raise ValueError(f"{feed} v{number} was not found in this checkout or branch history. Fetch the history or specify @REF")
+
+
+def diff_catalogs(before, after, details=False):
+    print(f"{before.label} → {after.label}")
+    old, new = before.manifest["files"], after.manifest["files"]
+    changed = sorted(path for path in old.keys() | new.keys() if old.get(path) != new.get(path))
+    if not changed:
+        print("Catalog file hashes match.")
+        return
+    for path in changed:
+        if path.startswith("assets/"):
+            old_art = old[path][:12] if path in old else "no override"
+            new_art = new[path][:12] if path in new else "no override"
+            print(f"  image {path}: {old_art} → {new_art}")
+        else:
+            status = "added" if path not in old else "removed" if path not in new else "changed"
+            print(f"  {status} {path}")
+
+    catalog = "json/progress_sections.json"
+    if catalog in changed and catalog in old and catalog in new:
+        def equipment(snapshot):
+            data = json.loads(snapshot.json_file(catalog))
+            return {item["name"]: (item["hero"], item["rarity"]) for item in data["equipment"]}
+
+        old_items, new_items = equipment(before), equipment(after)
+        for name in sorted(old_items.keys() | new_items.keys()):
+            if old_items.get(name) != new_items.get(name):
+                print(f"  equipment {name}: {old_items.get(name)} → {new_items.get(name)}")
+
+    if details:
+        for path in changed:
+            if path.startswith("json/"):
+                old_lines = before.json_file(path).decode().splitlines() if path in old else []
+                new_lines = after.json_file(path).decode().splitlines() if path in new else []
+                for line in unified_diff(old_lines, new_lines, f"{before.label}/{path}",
+                                         f"{after.label}/{path}", lineterm=""):
+                    print(line)
 
 
 def asset_indexes(files):
@@ -258,16 +368,19 @@ def validate(files):
         raise ValueError("Keep one default defense group without startsAt")
 
 
-def prepare(folder, version=None, bundle=False):
+def prepare(folder, version=None, bundle=False, *, check=False):
     output = folder / "game"
     manifest = folder / "game_manifest.json"
     old = read(manifest) if manifest.exists() else {}
-    checking = version is None
-    if checking:
+    if check:
         files = {p.relative_to(output).as_posix(): p.read_bytes() for p in output.rglob("*")
                  if p.is_file() and not p.name.startswith(".") and p.relative_to(output).as_posix() not in INDEXES}
         version = old["version"]
     else:
+        if version is None:
+            bundled_manifest = DATA / "game_manifest.json"
+            bundled_version = read(bundled_manifest)["version"] if bundled_manifest.is_file() else 0
+            version = max(old.get("version", 0), bundled_version) + 1
         changes, _ = synchronize(check=True)
         if changes:
             raise ValueError("Run python3 tools/sync_game_catalog.py first")
@@ -277,14 +390,14 @@ def prepare(folder, version=None, bundle=False):
         files.update({name: content for name, content in images() if base.get(name) != digest(content)})
     validate(files)
     indexes = asset_indexes(files)
-    if checking:
+    if check:
         for name, text in indexes.items():
             if (output / name).read_text() != text:
                 raise ValueError(f"Stale asset index: {name}")
     result = dict(schemaVersion=1, version=version, files={name: digest(files[name]) for name in sorted(files)})
     if type(version) is not int or version < 1:
         raise ValueError("Expected a positive catalog version")
-    if checking:
+    if check:
         if old != result:
             raise ValueError("Game manifest does not match files")
         required = {name for name in read(DATA / "game_manifest.json")["files"] if name.startswith("json/")}
@@ -334,18 +447,27 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dev", action="store_true", help="Target remote_dev instead of remote")
     parser.add_argument("--bundle", action="store_true", help="Stamp the live version into the next app build")
-    action = parser.add_mutually_exclusive_group(required=True)
-    action.add_argument("--version", type=int)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--version", type=int, help="Use an explicit version instead of the next version")
     action.add_argument("--check", action="store_true")
     action.add_argument("--review", action="store_true", help="Show extracted IDs and curated changes separately")
+    action.add_argument("--diff", nargs=2, metavar=("BEFORE", "AFTER"),
+                        help="Compare dev, live or bundle, optionally with :VERSION or @REF")
+    parser.add_argument("--details", action="store_true", help="Include unified JSON diffs with --diff")
     args = parser.parse_args()
-    if args.bundle and (args.dev or args.version is None):
-        parser.error("--bundle requires a live --version")
+    if args.bundle and (args.dev or args.check or args.review or args.diff):
+        parser.error("--bundle requires live catalog generation")
+    if args.details and not args.diff:
+        parser.error("--details requires --diff")
+    if args.diff and args.dev:
+        parser.error("Choose dev, live or bundle directly in --diff")
     try:
         folder = ROOT / ("remote_dev" if args.dev else "remote")
-        if args.review:
+        if args.diff:
+            diff_catalogs(*(load_snapshot(selector) for selector in args.diff), details=args.details)
+        elif args.review:
             review(folder)
         else:
-            prepare(folder, args.version, args.bundle)
+            prepare(folder, args.version, args.bundle, check=args.check)
     except (KeyError, ValueError, TypeError, OSError, struct.error) as error:
         parser.exit(1, f"Catalog error: {error}\n")
