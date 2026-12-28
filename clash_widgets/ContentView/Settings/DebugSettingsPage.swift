@@ -41,8 +41,14 @@ struct DebugSettingsPage: View {
                         .font(.caption)
                         .foregroundStyle(remoteRefreshFailed ? Color.red : Color.secondary)
                 }
-                Text("Game catalog version \(remoteContent.catalogVersion)")
-                    .font(.caption)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Active game catalog version \(remoteContent.catalogVersion)")
+                    if let version = remoteContent.receivedCatalogVersion {
+                        Text("Server returned version \(version)")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .font(.caption)
                 if let error = remoteContent.catalogError, error != remoteRefreshStatus {
                     Text(error).font(.caption).foregroundStyle(.red)
                 }

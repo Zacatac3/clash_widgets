@@ -26,6 +26,7 @@ final class RemoteContentService: ObservableObject {
     }
     @Published private(set) var catalogError: String?
     @Published private(set) var catalogVersion = GameFiles.current.version
+    @Published private(set) var receivedCatalogVersion: Int?
     @Published private(set) var lastError: String?
     @Published private(set) var isRefreshing = false
     @Published private(set) var launchRefreshResolved = false
@@ -125,6 +126,7 @@ final class RemoteContentService: ObservableObject {
             activate(GameFiles.read(environment: value.rawValue))
         }
         catalogError = nil
+        receivedCatalogVersion = nil
         lastError = nil
         launchRefreshResolved = false
         now = Date()
@@ -159,7 +161,7 @@ final class RemoteContentService: ObservableObject {
             attemptedBuild: defaults.string(forKey: environment.cacheKey("attemptedBuild")),
             coldLaunch: coldLaunch)
         let checkedBuild = defaults.string(forKey: environment.cacheKey("catalogBuild"))
-        let catalogDue = GameFiles.bundled != nil && GameCatalogSync.due(now: now, force: force,
+        let catalogDue = (force || GameFiles.bundled != nil) && GameCatalogSync.due(now: now, force: force,
             success: defaults.object(forKey: environment.cacheKey("catalogSuccess")) as? Date,
             attempt: defaults.string(forKey: environment.cacheKey("catalogAttemptBuild")) == currentBuild
                 ? defaults.object(forKey: environment.cacheKey("catalogAttempt")) as? Date : nil,
@@ -184,13 +186,22 @@ final class RemoteContentService: ObservableObject {
     }
 
     private func refreshCatalog(if due: Bool, baseURL: URL, build: String) async {
-        guard due, let container = GameFiles.container, let json = GameFiles.bundleJSON,
-              let baseline = GameFiles.bundled else { return }
+        guard due else { return }
+        receivedCatalogVersion = nil
+        guard let json = GameFiles.bundleJSON, let baseline = GameFiles.bundled else {
+            catalogError = "This build is missing the bundled game data or manifest."
+            return
+        }
+        guard let container = GameFiles.container else {
+            catalogError = "Game data storage is unavailable. Check the app's App Group entitlement."
+            return
+        }
         defaults.set(now, forKey: environment.cacheKey("catalogAttempt"))
         defaults.set(build, forKey: environment.cacheKey("catalogAttemptBuild"))
         do {
             let bytes = try await fetch(baseURL.appendingPathComponent("game_manifest.json"), bypassServerCache: true)
             let manifest = try decoder.decode(GameManifest.self, from: bytes)
+            receivedCatalogVersion = manifest.version
             let installer = GameCatalogSync(folder: container.appendingPathComponent(environment.rawValue),
                                             bundledJSON: json, baseline: baseline)
             let snapshot = try await installer.install(manifest, over: GameFiles.current) { [session] path, hash in

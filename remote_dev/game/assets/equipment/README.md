@@ -45,8 +45,8 @@ Edit [source image sets](../../../../clash_widgets/Assets.xcassets/equipment) an
 | `royal_gem.png` | Bundle | Royal Gem · Royal Champion · common |
 | `seeking_shield.png` | Bundle | Seeking Shield · Royal Champion · common |
 | `shiny_ore.png` | Bundle | Supporting artwork |
-| `snake_bracelet.png` | Bundle | Snake Bracelet · Barbarian King · epic2 |
-| `spiky_ball.png` | Bundle | Spiky Ball · Barbarian King · legendary |
+| `snake_bracelet.png` | Bundle | Snake Bracelet · Barbarian King · epic |
+| `spiky_ball.png` | Bundle | Spiky Ball · Barbarian King · epic |
 | `starry_ore.png` | Bundle | Supporting artwork |
 | `stick_horse.png` | Bundle | Stick Horse · Barbarian King · epic |
 | `stun_blaster.png` | Bundle | Stun Blaster · Dragon Duke · common |

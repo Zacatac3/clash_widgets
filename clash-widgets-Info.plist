@@ -14,6 +14,6 @@
 		<true/>
 	</dict>
 	<key>RemoteContentBaseURL</key>
-	<string>https://raw.githubusercontent.com/Zacatac3/clash_widgets/main/remote</string>
+	<string>https://raw.githubusercontent.com/Zacatac3/clash_widgets/refs/heads/main/remote</string>
 </dict>
 </plist>

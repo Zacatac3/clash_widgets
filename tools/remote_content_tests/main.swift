@@ -147,10 +147,10 @@ print("Five-minute event lifecycle passed: countdown, exact boundaries, expiry, 
 
 let liveEnvironment = RemoteContentEnvironment.live
 let devEnvironment = RemoteContentEnvironment.development
-let liveFeedURL = URL(string: "https://raw.githubusercontent.com/Zacatac3/clash_widgets/main/remote")!
+let liveFeedURL = URL(string: "https://raw.githubusercontent.com/Zacatac3/clash_widgets/refs/heads/main/remote")!
 precondition(liveEnvironment.baseURL(liveURL: liveFeedURL) == liveFeedURL)
-precondition(devEnvironment.baseURL(liveURL: liveFeedURL).path == "/Zacatac3/clash_widgets/main/remote_dev")
-precondition(devEnvironment.baseURL(liveURL: liveFeedURL.appendingPathComponent("", isDirectory: true)).path == "/Zacatac3/clash_widgets/main/remote_dev")
+precondition(devEnvironment.baseURL(liveURL: liveFeedURL).path == "/Zacatac3/clash_widgets/refs/heads/main/remote_dev")
+precondition(devEnvironment.baseURL(liveURL: liveFeedURL.appendingPathComponent("", isDirectory: true)).path == "/Zacatac3/clash_widgets/refs/heads/main/remote_dev")
 let isolatedDefaults = UserDefaults(suiteName: "clashboard-remote-environment-tests-" + UUID().uuidString)!
 for name in ["events", "news", "lastSeenNews", "lastAttempt", "lastSuccess"] {
     precondition(liveEnvironment.cacheKey(name) != devEnvironment.cacheKey(name))

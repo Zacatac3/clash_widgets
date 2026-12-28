@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "version": 4,
+  "version": 5,
   "files": {
     "assets/equipment/blizzard_axe.png": "8dbd796b64953457cb759da6da7f65f544ae2ae5b4d3059c40b35b19dd20b77c",
-    "assets/equipment/fireball.png": "5f580e8ab93de13e0c94b6fcb67002957bdc09199d73d0fab224414aa293ef00",
+    "assets/equipment/fireball.png": "592627a93466112af881829d762eb9da508e63b2232d33994b88a70db16a1ab5",
     "json/asset_map.json": "49f06d6ef7945a31e5f5291000729dd800bd3c8d20264dbed656cfb6d4b541c2",
     "json/game_constants.json": "7cd2719e7419c925435d5c13e24ef1cf876627c7a3ecca169601c6666f703b1d",
     "json/heroes_config.json": "bfa27599dfe3fe7e99c3edb61cc584fc7638625fe9c36d18475079d5f53bc12b",
@@ -34,6 +34,6 @@
     "json/parsed_json_files/traps.json": "d42fa631ae61f17614d7de508716baf310bcb4124e4438a8cdee15840eae77fc",
     "json/parsed_json_files/villager_apprentices.json": "b3134043148d21050f269df5d4060c5b46fd16a5ec9a6797a0f39c675c7d2e7f",
     "json/parsed_json_files/weapons.json": "cb6b3734e58094253a9b72402038e7f2353986e1e7689f147cf6cf0691f81b8e",
-    "json/progress_sections.json": "35bdf962731ddebff162b879868b15348408ab5190fb6e8975ab3270f4574e93"
+    "json/progress_sections.json": "59b1da292fed927d0d81eeff1b12991f1a2d665aefc3c404704e492467d28fe6"
   }
 }

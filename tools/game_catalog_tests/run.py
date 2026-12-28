@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(prefix="clashboard-download-") as temp:
     path = app / "json/progress_sections.json"
     progress = read(path)
     next(s for s in progress["sections"] if s["id"] == "crafted_defenses")["groups"].append(example)
-    assert all(item["rarity"] != "epic2" for item in progress["equipment"])
+    assert all(item["name"] != "Test Item" for item in progress["equipment"])
     progress["equipment"].insert(0, dict(name="Test Item", hero="Barbarian King", rarity="epic2"))
     path.write_text(json.dumps(progress))
     synchronize(temp)
