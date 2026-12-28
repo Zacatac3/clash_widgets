@@ -1,0 +1,18 @@
+"Name","IconSWF","IconExportName","TID","Attacker","Defender","BuildingClass","Spells","Heroes","Guardians","DamageMultiplier","HPMultiplier","CommonEquipmentMinusLevels","EpicEquipmentMinusLevels","LegendaryEquipmentMinusLevels"
+"String","String","String","String","boolean","boolean","String","boolean","boolean","boolean","int","int","int","int","int"
+"Hard Mode",,,"TID_CHALLENGE_TITLE_HARD_MODE",,"TRUE","Any Building","TRUE",,,130,,3,6,9
+,,,,"TRUE",,,,"TRUE",,75,75,,,
+,,,,,"TRUE",,,"TRUE",,130,130,,,
+,,,,,"TRUE",,,,"TRUE",125,125,,,
+"Minus One",,,"TID_MODE_TITLE_MINUS_ONE",,"TRUE","Any Building","TRUE",,,125,,,,
+,,,,"TRUE",,,,"TRUE",,80,80,,,
+,,,,,"TRUE",,,"TRUE",,125,125,,,
+,,,,,"TRUE",,,,"TRUE",125,125,,,
+"Minus Two",,,"TID_MODE_TITLE_MINUS_TWO",,"TRUE","Any Building","TRUE",,,120,,,,
+,,,,"TRUE",,,,"TRUE",,85,85,,,
+,,,,,"TRUE",,,"TRUE",,120,120,,,
+,,,,,"TRUE",,,,"TRUE",115,115,,,
+"Minus Three",,,"TID_MODE_TITLE_MINUS_THREE",,"TRUE","Any Building","TRUE",,,115,,,,
+,,,,"TRUE",,,,"TRUE",,90,90,,,
+,,,,,"TRUE",,,"TRUE",,115,115,,,
+,,,,,"TRUE",,,,"TRUE",110,110,,,

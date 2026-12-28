@@ -1,0 +1,7 @@
+"Name","MinRank","PrestigeReward"
+"String","int","int"
+"band_1_200",1,4000
+"band_201_500",201,3500
+"band_501_1000",501,3000
+"band_1001_5000",1001,2500
+"band_5001_plus",5001,2000

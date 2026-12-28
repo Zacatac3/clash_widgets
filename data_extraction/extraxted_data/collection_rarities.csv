@@ -1,0 +1,10 @@
+"Name","GlobalID","TID","SortOrder","CardFrameLabel","CardBackgroundName","CardGlowName","CardVariantClipName","CounterExportName"
+"String","int","String","int","String","String","String","String","String"
+"Elixir",127000000,"TID_ELIXIR_CARDS",1,"elixir","elixir_bg","elixir_glow",,
+"DarkElixir",127000001,"TID_DARK_ELIXIR_CARDS",2,"darkelixir","darkelixir_bg","darkelixir_glow",,
+"SuperTroop",127000002,"TID_SUPERTROOP_CARDS",3,"supertroop","super_bg","super_glow",,
+"BuilderBase",127000003,"TID_BUILDERBASE_CARDS",4,"builderbase","builderbase_bg","builderbase_glow",,
+"CommonEquipment",127000004,"TID_COMMON_EQUIPMENT_CARDS",5,"commonequipment","common_bg","builderbase_glow",,"card_counter_equipment_common"
+"EpicEquipment",127000005,"TID_EPIC_EQUIPMENT_CARDS",6,"epicequipment","epic_bg","builderbase_glow",,"card_counter_equipment_epic"
+"Pets",127000006,"TID_PETS_CARDS",7,"pets","pets_bg","builderbase_glow",,"card_counter_pets"
+"Heroes",127000007,"TID_HEROES_CARDS",8,"heroes","heroes_bg","builderbase_glow","hero_title","card_counter_heroes"

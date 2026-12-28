@@ -1,0 +1,8 @@
+"Name","TID","InfoTID","Building","MinBuildingLevel","MaxBuildingLevel","IconSWF","IconExportName","SpecialAbilities","SpecialAbilitiesLevel","Deprecated","SortOrder","RequiredCharacter","RequiredCharacterLevel","SwapEffect","AmbientTroops"
+"String","String","String","String","int","int","String","String","String","int","boolean","int","String","int","String","boolean"
+"Wizard Town Hall","TID_BUILDING_VARIANT_WIZARD_TH","TID_BUILDING_VARIANT_WIZARD_TH_INFO","Town Hall",18,18,"sc/buildings.sc","town_hall_lvl19_wizard","WizardTownHallVariantAbility",1,"FALSE",3,"Wizard",15,"ps_th19_wizard_switch","TRUE"
+,,,,,,,,"WizardTownHallSpawnAbility",1,,,,,,
+"Archer Town Hall","TID_BUILDING_VARIANT_ARCHER_TH","TID_BUILDING_VARIANT_ARCHER_TH_INFO","Town Hall",18,18,"sc/buildings.sc","town_hall_lvl19_archer","ArcherTownHallVariantAbility",1,"FALSE",2,"Archer",15,"ps_th19_archer_switch","TRUE"
+,,,,,,,,"ArcherTownHallSpawnAbility",1,,,,,,
+"Barbarian Town Hall","TID_BUILDING_VARIANT_BARBARIAN_TH","TID_BUILDING_VARIANT_BARBARIAN_TH_INFO","Town Hall",18,18,"sc/buildings.sc","town_hall_lvl19_barbarian","BarbarianTownHallVariantAbility",1,"FALSE",1,,,"ps_th19_barbarian_switch","TRUE"
+,,,,,,,,"BarbarianTownHallSpawnAbility",1,,,,,,

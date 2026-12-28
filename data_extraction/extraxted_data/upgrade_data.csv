@@ -1,0 +1,17 @@
+"Name","UpgradeLevel","UpgradeType","UpgradeTimeDays","UpgradeTimeHours","UpgradeTimeMinutes","UpgradeTimeSeconds","UpgradeResource","AltUpgradeResource","UpgradeCost","UpgradePriority","RequiredTownHallLevel"
+"String","int","String","int","int","int","int","String","String","int","int","int"
+"GuardianGeneral",1,"Building",7,0,0,0,"Elixir",,18000000,150,18
+,2,,9,0,0,0,,,22000000,150,18
+,3,,11,0,0,0,,,26000000,150,18
+,4,,13,0,0,0,,,28000000,150,18
+"GuardianAssassin",1,"Building",0,0,10,0,"Elixir",,100,150,18
+,2,,0,0,20,0,"Elixir",,200,150,18
+"GuardianSmasher",1,"Building",5,0,0,0,"Elixir",,13000000,150,18
+,2,,7,0,0,0,,,16000000,150,18
+,3,,9,0,0,0,,,19000000,150,18
+,4,,11,0,0,0,,,21500000,150,18
+,5,,12,0,0,0,,,24000000,150,19
+,6,,12,12,0,0,,,25000000,150,19
+,7,,13,0,0,0,,,26000000,150,19
+,8,,13,12,0,0,,,27000000,150,19
+,9,,14,0,0,0,,,28000000,150,19

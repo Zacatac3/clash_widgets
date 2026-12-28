@@ -2246,6 +2246,14 @@
         "buildResource": "Elixir",
         "buildCost": 17000000,
         "townHallLevel": 17
+      },
+      {
+        "level": 11,
+        "exportName": "blacksmith_lvl6",
+        "buildTimeSeconds": 1339200,
+        "buildResource": "Elixir",
+        "buildCost": 31000000,
+        "townHallLevel": 18
       }
     ]
   },
@@ -3957,7 +3965,7 @@
     "internalName": "Scattershot",
     "tid": "TID_BUILDING_SCATTERSHOT",
     "buildingClass": "Defense",
-    "miniLevels": "Scattershot Mini Levels",
+    "miniLevels": "",
     "levels": [
       {
         "level": 1,

@@ -1,0 +1,38 @@
+"Name","TID","Characters","Counts","Distances","UseAvatarLevels","SquadSpecialAbilities","SquadSpecialAbilitiesLevel","MemberSpecialAbilities","MemberSpecialAbilitiesLevel","SpawnPatterns","SpawnDelays","FrontDirection","DeployEffect","MemberDeployEffects"
+"String","String","String","String","String","boolean","String","String","String","String","String","String","String","String","String"
+"Barcher Squad","TID_BARCHER_SQUAD","Barbarian;Archer","15;15","200;200","TRUE",,,,,"LineAcross;LineAcross","0;400","PlayAreaCenter","Barcher Squad Deploy Effect","Barcher Squad Barbarian Deploy Effect;Barcher Squad Archer Deploy Effect"
+,,,,,,"SquadSplashCapAbility","1",,,,,,,
+,,,,,,"SquadSplashCapAbility","2",,,,,,,
+"Giant Wizard Squad","TID_GIANT_WIZARD_SQUAD","Giant;Wizard","3;5","1000;1000","TRUE",,,,,"ArcInFront;SemiCircleBehind","0;800","PlayAreaCenter","Giant Wizard Squad Deploy Effect","Giant Wizard Squad Giant Deploy Effect;Giant Wizard Squad Wizard Deploy Effect"
+,,,,,,"GiantWizardSquadSplashCapAbility","1",,,,,,,
+,,,,,,"GiantWizardSquadSplashCapAbility","2",,,,,,,
+"Wall Breaker Squad","TID_WALL_BREAKER_SQUAD","Wall Breaker","5","0","TRUE",,,,,,"0:2400:2464:2528:2592",,"Wall Breaker Squad Deploy Effect","Wall Breaker Squad Wall Breaker Deploy Effect"
+,,,,,,"SquadInvisibilityAbility","1",,,,,,,
+,,,,,,"SquadInvisibilityAbility","2",,,,,,,
+"Minion Squad","TID_MINION_SQUAD","Minion","8","800","TRUE",,,,,"LineAcross",,"PlayAreaCenter","Minion Squad Deploy Effect","Minion Squad Minion Deploy Effect"
+,,,,,,"MinionSquadSplashCapAbility","1",,,,,,,
+,,,,,,"MinionSquadSplashCapAbility","2",,,,,,,
+"Balloon Squad","TID_BALLOON_SQUAD","Balloon","4","100","TRUE",,,,,,"0:64:128:192",,"Balloon Squad Deploy Effect","Balloon Squad Balloon Deploy Effect"
+,,,,,,"SquadTrapShieldAbility","1",,,,,,,
+,,,,,,"SquadTrapShieldAbility","2",,,,,,,
+"Golemwitch Squad","TID_GOLEMWITCH_SQUAD","Golem;Witch","1;4","300;800","TRUE",,,,,"ArcInFront;ArcBehind","0;800","PlayAreaCenter","Golemwitch Squad Deploy Effect","Golemwitch Squad Golem Deploy Effect;Golemwitch Squad Witch Deploy Effect"
+,,,,,,"GolemwitchSquadSplashCapAbility","1",,,,,,,
+,,,,,,"GolemwitchSquadSplashCapAbility","2",,,,,,,
+"Hog Rider Squad","TID_HOG_RIDER_SQUAD","Hog Rider","12","500","TRUE",,,,,"LineAcross","0","PlayAreaCenter","Hog Rider Squad Deploy Effect","Hog Rider Squad Hog Rider Deploy Effect"
+,,,,,,"HogRiderSquadTrapShieldAbility","1",,,,,,,
+,,,,,,"HogRiderSquadTrapShieldAbility","2",,,,,,,
+"Miner Squad","TID_MINER_SQUAD","Miner","10","600","TRUE",,,,,"LineAcross","0","PlayAreaCenter","Miner Squad Deploy Effect","Miner Squad Miner Deploy Effect"
+,,,,,,"MinerSquadTrapShieldAbility","1",,,,,,,
+,,,,,,"MinerSquadTrapShieldAbility","2",,,,,,,
+"Healer Squad","TID_HEALER_SQUAD","Healer;Balloon","5;1","500;500","TRUE",,,,,"Behind;InFront","1000:1064:1128:1192:1256;0","PlayAreaCenter","Healer Squad Deploy Effect","Healer Squad Healer Deploy Effect;Healer Squad Balloon Deploy Effect"
+,,,,,,"SquadDeployShieldAbility","1",,,,,,,
+,,,,,,"SquadDeployShieldAbility","2",,,,,,,
+"PEKKA Etitan Squad","TID_PEKKA_ETITAN_SQUAD","PEKKA;Electro Titan","1;1","100;100","TRUE",,,,,"InFront;Behind","0;100","PlayAreaCenter","PEKKA Etitan Squad Deploy Effect","PEKKA Etitan Squad PEKKA Deploy Effect;PEKKA Etitan Squad Electro Titan Deploy Effect"
+,,,,,,"SquadSharedTargetAbility","1",,,,,,,
+,,,,,,"SquadSharedTargetAbility","1",,,,,,,
+"Dragon Squad","TID_DRAGON_SQUAD","Dragon;Dragon Rider","2;2","1000;1000","TRUE",,,,,"LineAcross;LineAcross","0;1000","PlayAreaCenter","Dragon Squad Deploy Effect","Dragon Squad Dragon Deploy Effect;Dragon Squad Dragon Rider Deploy Effect"
+,,,,,,"SquadDeployShieldAbility","1",,,,,,,
+,,,,,,"SquadDeployShieldAbility","2",,,,,,,
+"Baby Dragon Squad","TID_BABY_DRAGON_SQUAD","Baby Dragon","3","500","TRUE",,,,,"LineAcross","0","PlayAreaCenter","Baby Dragon Squad Deploy Effect","Baby Dragon Squad Baby Dragon Deploy Effect"
+,,,,,,"SquadBabyDragonRageAbility","1",,,,,,,
+,,,,,,"SquadBabyDragonRageAbility","1",,,,,,,

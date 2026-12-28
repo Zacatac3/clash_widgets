@@ -215,12 +215,15 @@ Town Hall 19 Update + better support for Multi Account Users
 - Fixed many areas that cause temporary lag spikes or scroll lag
 
 1.5 - 12/27/26
-New equipment rarity + crafted Defenses
+Game content can now be fetched remotely without an app update
 
 *What's New*
-- added a new category for legendary equipment in the equipment tab
-- added legendary equipment to the progress tab and share progress
+- new game content (troops, equipment, building levels, etc) can now be automatically synced with the server without requiring a new app versions
+- versioned to prevent mismatch, server is checked once a day to ensure content is up date
+- crafted defense seasons can now be configured remotely, and automatically switch over
 
 *Changes and Fixes*
 - added blizzard axe
+- added new blacksmith level
 - added new clan capital crafted defenses
+- minor visual bug fixes

@@ -245,42 +245,6 @@
         "BuildResource": "Gold",
         "BuildCost": "0",
         "buildTimeSeconds": 0
-      },
-      {
-        "level": 2,
-        "BuildTimeD": "6",
-        "BuildTimeH": "0",
-        "BuildTimeM": "0",
-        "BuildResource": "",
-        "BuildCost": "10000000",
-        "buildTimeSeconds": 518400
-      },
-      {
-        "level": 3,
-        "BuildTimeD": "7",
-        "BuildTimeH": "0",
-        "BuildTimeM": "0",
-        "BuildResource": "",
-        "BuildCost": "12000000",
-        "buildTimeSeconds": 604800
-      },
-      {
-        "level": 4,
-        "BuildTimeD": "8",
-        "BuildTimeH": "0",
-        "BuildTimeM": "0",
-        "BuildResource": "",
-        "BuildCost": "14000000",
-        "buildTimeSeconds": 691200
-      },
-      {
-        "level": 5,
-        "BuildTimeD": "10",
-        "BuildTimeH": "0",
-        "BuildTimeM": "0",
-        "BuildResource": "",
-        "BuildCost": "18000000",
-        "buildTimeSeconds": 864000
       }
     ]
   },

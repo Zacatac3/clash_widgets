@@ -14381,7 +14381,7 @@
     "levels": [
       {
         "level": 1,
-        "TID": "TID_SUPER_CHARGED_PEKKA",
+        "TID": "TID_MOMMA_PEKKA",
         "BarrackLevel": "1",
         "LaboratoryLevel": "1",
         "UpgradeTimeH": "",
@@ -14391,7 +14391,7 @@
         "upgradeTimeSeconds": 0
       }
     ],
-    "tid": "TID_SUPER_CHARGED_PEKKA",
+    "tid": "TID_MOMMA_PEKKA",
     "id": 4000090
   },
   {
