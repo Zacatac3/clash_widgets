@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "blizzard-axe-legendary-update-2026-12-31",
+      "published": "2026-12-31T08:00:00Z",
+      "showAsPopup": true,
+      "presentation": {
+        "title": "Legendary Equipment Arrives: Blizzard Axe!",
+        "summary": "Clashboard now supports Legendary equipment starting with the Blizzard Axe for the barbarian king, plus new game content and faster, automatic updates.",
+        "image": {
+          "source": "remote",
+          "value": "https://raw.githubusercontent.com/Zacatac3/clash_widgets/main/remote/images/blizzard_axe.png"
+        },
+        "sections": [
+          {
+            "title": "New Game Content",
+            "body": "Along with the Blizzard Axe, Clashboard now includes the new Blacksmith level and the upcoming Capital Crafted Defenses Rocket Artillery, Minion Hive, and Goblin Thrower (not confirmed yet, but in game files), which will switch over when the new season starts."
+          },
+          {
+            "title": "Updates Without Updating the App",
+            "body": "Once updated to version 1.5 or later, Clashboard can pull in new troops, equipment, levels, icons, Crafted Defenses and more automatically in the background daily so you stay up to date without having to wait for a new app store version."
+          }
+        ]
+      }
+    },
+    {
       "id": "town-hall-19-update-coming-2026-11-16-v2",
       "published": "2026-11-17T01:38:15Z",
       "showAsPopup": true,

@@ -32,12 +32,7 @@
 		A9C1D2E3F4A5000000000010 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C1D2E3F4A5000000000011 /* DashboardView.swift */; };
 		A9C1D2E3F4A5000000000012 /* BoostView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C1D2E3F4A5000000000013 /* BoostView.swift */; };
 		AA191100000000000000000B /* UpgradePresentationCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000001 /* UpgradePresentationCatalog.swift */; };
-		BB191300000000000000000B /* GameCatalogSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1913000000000000000001 /* GameCatalogSync.swift */; };
-		BB191200000000000000000B /* GameCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1912000000000000000001 /* GameCatalog.swift */; };
-		BB191100000000000000000B /* GameFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1911000000000000000001 /* GameFiles.swift */; };
 		AA191100000000000000000C /* UpgradePresentationCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000001 /* UpgradePresentationCatalog.swift */; };
-		BB191200000000000000000C /* GameCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1912000000000000000001 /* GameCatalog.swift */; };
-		BB191100000000000000000C /* GameFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1911000000000000000001 /* GameFiles.swift */; };
 		AA191100000000000000000D /* clash_widgets/json/progress_sections.json in Resources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000002 /* clash_widgets/json/progress_sections.json */; };
 		AA191100000000000000000E /* clash_widgets/json/mapping.json in Resources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000003 /* clash_widgets/json/mapping.json */; };
 		AA191100000000000000000F /* clash_widgets/json/asset_map.json in Resources */ = {isa = PBXBuildFile; fileRef = AA1911000000000000000004 /* clash_widgets/json/asset_map.json */; };
@@ -53,6 +48,11 @@
 		B2C3E5052F0F5C9600FAE5F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2C3D4052F0F5C9600FAE5F1 /* Assets.xcassets */; };
 		B2C3E5062F0F5C9600FAE5F1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3052F0F3B4E00FAE5F1 /* Models.swift */; };
 		B7D4E6F22A3B4C5D6E7F8901 /* ProfileDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D4E6F12A3B4C5D6E7F8901 /* ProfileDetailView.swift */; };
+		BB191100000000000000000B /* GameFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1911000000000000000001 /* GameFiles.swift */; };
+		BB191100000000000000000C /* GameFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1911000000000000000001 /* GameFiles.swift */; };
+		BB191200000000000000000B /* GameCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1912000000000000000001 /* GameCatalog.swift */; };
+		BB191200000000000000000C /* GameCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1912000000000000000001 /* GameCatalog.swift */; };
+		BB191300000000000000000B /* GameCatalogSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1913000000000000000001 /* GameCatalogSync.swift */; };
 		C1D2E3112F10AAAA00FAE5F1 /* PersistentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D2E3012F10AAAA00FAE5F1 /* PersistentStore.swift */; };
 		C1D2E3122F10AAAA00FAE5F1 /* PersistentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D2E3012F10AAAA00FAE5F1 /* PersistentStore.swift */; };
 		C1D2E3152F10AE5A00FAE5F1 /* PlayerAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D2E3132F10AE5A00FAE5F1 /* PlayerAccount.swift */; };
@@ -137,9 +137,6 @@
 		A9C1D2E3F4A5000000000011 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		A9C1D2E3F4A5000000000013 /* BoostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoostView.swift; sourceTree = "<group>"; };
 		AA1911000000000000000001 /* UpgradePresentationCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradePresentationCatalog.swift; sourceTree = "<group>"; };
-		BB1913000000000000000001 /* GameCatalogSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCatalogSync.swift; sourceTree = "<group>"; };
-		BB1912000000000000000001 /* GameCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCatalog.swift; sourceTree = "<group>"; };
-		BB1911000000000000000001 /* GameFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFiles.swift; sourceTree = "<group>"; };
 		AA1911000000000000000002 /* clash_widgets/json/progress_sections.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = clash_widgets/json/progress_sections.json; sourceTree = SOURCE_ROOT; };
 		AA1911000000000000000003 /* clash_widgets/json/mapping.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = clash_widgets/json/mapping.json; sourceTree = SOURCE_ROOT; };
 		AA1911000000000000000004 /* clash_widgets/json/asset_map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = clash_widgets/json/asset_map.json; sourceTree = SOURCE_ROOT; };
@@ -154,6 +151,9 @@
 		B2C3D4042F0F5C9600FAE5F1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B2C3D4052F0F5C9600FAE5F1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B7D4E6F12A3B4C5D6E7F8901 /* ProfileDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDetailView.swift; sourceTree = "<group>"; };
+		BB1911000000000000000001 /* GameFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameFiles.swift; sourceTree = "<group>"; };
+		BB1912000000000000000001 /* GameCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCatalog.swift; sourceTree = "<group>"; };
+		BB1913000000000000000001 /* GameCatalogSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCatalogSync.swift; sourceTree = "<group>"; };
 		C1D2E3012F10AAAA00FAE5F1 /* PersistentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistentStore.swift; sourceTree = "<group>"; };
 		C1D2E3132F10AE5A00FAE5F1 /* PlayerAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerAccount.swift; sourceTree = "<group>"; };
 		C9A1B2C3D4E5F60000000011 /* HelpAndWhatsNewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpAndWhatsNewView.swift; sourceTree = "<group>"; };
@@ -617,7 +617,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = clash_widgets/clash_widgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = 4Y85TW5U7U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -636,7 +636,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Zachary-Buschmann.clash-widgets";
 				PRODUCT_NAME = Clashboard;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -656,7 +656,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = clash_widgets/clash_widgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = 4Y85TW5U7U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -675,7 +675,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Zachary-Buschmann.clash-widgets";
 				PRODUCT_NAME = Clashboard;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -717,7 +717,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_ENTITLEMENTS = ClashDashWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = 4Y85TW5U7U;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ClashDashWidget/Info.plist;
@@ -730,7 +730,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Zachary-Buschmann.clash-widgets.ClashDashWidget";
 				PRODUCT_NAME = ClashboardWidget;
 				SKIP_INSTALL = YES;
@@ -773,7 +773,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_ENTITLEMENTS = ClashDashWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = 4Y85TW5U7U;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ClashDashWidget/Info.plist;
@@ -786,7 +786,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.4;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = "Zachary-Buschmann.clash-widgets.ClashDashWidget";
 				PRODUCT_NAME = ClashboardWidget;
 				SKIP_INSTALL = YES;

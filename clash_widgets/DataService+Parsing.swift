@@ -107,6 +107,12 @@ func loadWhatsNewItems() -> [WhatsNewItem] {
 
 internal func defaultWhatsNewSections() -> [WhatsNewSection] {
     return [
+        WhatsNewSection(dateLabel: "12/27/2026 - 1.5 - Automatic Game Updates", bullets: [
+            "Automatic game updates: New troops, equipment, upgrade levels, and artwork can now arrive in the app without needing an App Store update.",
+            "Clashboard checks for updated game data once a day, and Crafted Defense seasons now switch over automatically when a new season begins.",
+            "Added new game content, including the Blizzard Axe legendary equipment, the new Blacksmith level, and the upcoming Capital Crafted Defenses (Rocket Artillery, Minion Hive, and Goblin Thrower).",
+            "Minor visual bug fixes."
+        ]),
         WhatsNewSection(dateLabel: "11/16/2026 - 1.4 - Town Hall 19 & Multi-Account Update", bullets: [
             "New multi-account widgets: Track upgrades across your villages, with a larger 4x4 option for more details.",
             "Choose which accounts and upgrade types appear, and prioritize up to six villages. Reorder and prioritize profiles in Settings.",

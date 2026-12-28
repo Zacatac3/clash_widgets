@@ -88,6 +88,16 @@ struct SettingsView: View {
                         settingsLinkRow(title: "Advanced", systemImage: "wrench.and.screwdriver")
                     }
                 }
+
+                Section {
+                    EmptyView()
+                } footer: {
+                    Text(appVersionLabel)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .multilineTextAlignment(.center)
+                }
             }
             .trackTabBarScrollDirection()
             .animation(.easeInOut(duration: 0.2), value: profilesSectionExpanded)
@@ -347,6 +357,12 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    private var appVersionLabel: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
+        return build.isEmpty ? "Version \(version)" : "Version \(version) (\(build))"
     }
 
     private func settingsLinkRow(title: String, systemImage: String) -> some View {
